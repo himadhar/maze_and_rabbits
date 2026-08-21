@@ -23,6 +23,7 @@ export const SCORE = {
 export const LAYOUT = {
   margin: 12,
   hudHeight: 52,
+  hudGap: 16,
   stackedControlsHeight: 128,
   desktopCleanHeight: 80,
   landscapeSideWidth: 112,

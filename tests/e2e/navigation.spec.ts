@@ -7,6 +7,11 @@ test('first run shows How to Play, then Home with stacked actions', async ({ pag
   await waitForScreen(page, 'how-to-play');
   await expect(page.locator('#how-to-play')).toBeVisible();
   await expect(page.locator('#how-to-play')).toContainText('HOW TO PLAY');
+  const hero = page.locator('.home-hero');
+  await expect(hero).toBeVisible();
+  expect(await hero.evaluate((el) => el instanceof HTMLImageElement && el.naturalWidth > 0)).toBe(
+    true,
+  );
   await page.locator('[data-howto-skip]').click();
   await waitForScreen(page, 'home');
 
@@ -14,11 +19,7 @@ test('first run shows How to Play, then Home with stacked actions', async ({ pag
   await expect(home).toBeVisible();
   await expect(home).toContainText('MAZE');
   await expect(home).toContainText('RABBITS');
-  const hero = home.locator('.home-hero');
   await expect(hero).toBeVisible();
-  expect(await hero.evaluate((el) => el instanceof HTMLImageElement && el.naturalWidth > 0)).toBe(
-    true,
-  );
   await expect(page.locator('[data-home-play]')).toBeVisible();
   await expect(page.locator('[data-home-levels]')).toBeVisible();
   await expect(page.locator('[data-home-howto]')).toBeVisible();

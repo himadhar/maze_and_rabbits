@@ -17,7 +17,7 @@ describe('computeLayout', () => {
       Math.floor(
         Math.min(
           1280 - LAYOUT.margin * 2,
-          800 - LAYOUT.hudHeight - LAYOUT.desktopCleanHeight - LAYOUT.margin * 2,
+          800 - LAYOUT.hudHeight - LAYOUT.hudGap - LAYOUT.desktopCleanHeight - LAYOUT.margin * 2,
         ),
       ),
     );
@@ -47,7 +47,11 @@ describe('computeLayout', () => {
     expect(layout.mazeSize).toBeLessThanOrEqual(320);
     expect(layout.mazeSize + LAYOUT.margin * 2).toBeLessThanOrEqual(320);
     expect(
-      layout.hudHeight + layout.mazeSize + layout.controlsHeight + LAYOUT.margin * 2,
+      layout.hudHeight +
+        LAYOUT.hudGap +
+        layout.mazeSize +
+        layout.controlsHeight +
+        LAYOUT.margin * 2,
     ).toBeLessThanOrEqual(568);
   });
 
@@ -67,7 +71,11 @@ describe('computeLayout', () => {
     expect(layout.mazeSize).toBeGreaterThan(0);
     expect(layout.mazeSize + LAYOUT.margin * 2).toBeLessThanOrEqual(320);
     expect(
-      layout.hudHeight + layout.mazeSize + layout.controlsHeight + LAYOUT.margin * 2,
+      layout.hudHeight +
+        LAYOUT.hudGap +
+        layout.mazeSize +
+        layout.controlsHeight +
+        LAYOUT.margin * 2,
     ).toBeLessThanOrEqual(568 - 47 - 34);
   });
 
@@ -145,7 +153,11 @@ describe('computeLayout', () => {
       });
       const usedWidth = layout.mazeSize + layout.sideControlsWidth * 2 + LAYOUT.margin * 2;
       const usedHeight =
-        layout.hudHeight + layout.mazeSize + layout.controlsHeight + LAYOUT.margin * 2;
+        layout.hudHeight +
+        LAYOUT.hudGap +
+        layout.mazeSize +
+        layout.controlsHeight +
+        LAYOUT.margin * 2;
 
       expect(layout.mazeSize, device.name).toBeGreaterThan(0);
       expect(usedWidth, device.name).toBeLessThanOrEqual(device.width);

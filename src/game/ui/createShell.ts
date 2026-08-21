@@ -12,6 +12,10 @@ export interface GameShell {
 export function createShell(target: HTMLElement): GameShell {
   target.innerHTML = `
     <div class="game-shell" id="game-shell" data-layout="desktop">
+      <div class="menu-backdrop" aria-hidden="true">
+        <img class="home-hero" src="${heroBanner}" alt="" />
+        <div class="home-hero-veil"></div>
+      </div>
       <header class="hud" id="hud">
         <button class="hud-pause" id="hud-pause" type="button" data-pause aria-label="Pause">⏸</button>
         <span class="hud-item hud-level">LV 1</span>
@@ -74,8 +78,6 @@ export function createShell(target: HTMLElement): GameShell {
         </div>
       </div>
       <div class="nav-screen" id="home-screen" hidden aria-hidden="true">
-        <img class="home-hero" src="${heroBanner}" alt="" />
-        <div class="home-hero-veil" aria-hidden="true"></div>
         <div class="nav-card home-card">
           <h1 class="home-title" id="home-title">
             <span class="home-ears" aria-hidden="true"></span>

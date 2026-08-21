@@ -49,6 +49,7 @@ export function computeLayout(input: LayoutInput): LayoutMetrics {
   const breakpoint = getBreakpoint(viewport.width);
   const margin = LAYOUT.margin;
   const hudHeight = LAYOUT.hudHeight;
+  const hudGap = LAYOUT.hudGap;
 
   const layoutMode = resolveLayoutMode(breakpoint, orientation, showTouchControls);
   const showDpad = layoutMode !== 'desktop' && showTouchControls;
@@ -59,7 +60,7 @@ export function computeLayout(input: LayoutInput): LayoutMetrics {
   let controlsHeight = 0;
   let sideControlsWidth = 0;
   let availableWidth = contentWidth - margin * 2;
-  let availableHeight = contentHeight - hudHeight - margin * 2;
+  let availableHeight = contentHeight - hudHeight - hudGap - margin * 2;
 
   if (layoutMode === 'desktop') {
     controlsHeight = LAYOUT.desktopCleanHeight;

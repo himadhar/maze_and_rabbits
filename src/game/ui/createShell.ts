@@ -1,3 +1,4 @@
+import heroBanner from '@/assets/banner.png';
 import type { InputAction } from '../input/types';
 
 export interface GameShell {
@@ -73,7 +74,7 @@ export function createShell(target: HTMLElement): GameShell {
         </div>
       </div>
       <div class="nav-screen" id="home-screen" hidden aria-hidden="true">
-        <img class="home-hero" src="/assets/ui/banner.png" alt="" />
+        <img class="home-hero" src="${heroBanner}" alt="" />
         <div class="home-hero-veil" aria-hidden="true"></div>
         <div class="nav-card home-card">
           <h1 class="home-title" id="home-title">

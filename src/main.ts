@@ -1,5 +1,6 @@
 import './styles/game.css';
 import './styles/board.css';
+import './styles/snake.css';
 import { AudioBus } from './game/audio/AudioBus';
 import { createBrowserAudioBackend } from './game/audio/createBackend';
 import { ProfileStore } from './board/profiles';
@@ -15,6 +16,8 @@ import { createShell } from './game/ui/createShell';
 import { GameOverView } from './game/ui/GameOverView';
 import { HudView } from './game/ui/HudView';
 import { LevelCompleteView } from './game/ui/LevelCompleteView';
+import { GARDEN_SNAKE } from './snake/boardEntry';
+import { SnakeApp } from './snake/SnakeApp';
 import { TouchControls } from './game/ui/TouchControls';
 
 const app = document.querySelector('#app');
@@ -56,6 +59,26 @@ const layout = new ResponsiveLayoutManager(
   progress.settings.touchControls,
 );
 layout.start();
+const snake = new SnakeApp(shell.root, {
+  storage: () => profiles.gameStorage(GARDEN_SNAKE.id),
+  device: profiles.deviceStorage(GARDEN_SNAKE.id),
+  // Reuses the farm sound set; it already honours the device's sound and haptics settings.
+  sounds: {
+    eat: () => {
+      audio.playSfx('collect');
+      audio.haptic('collect');
+    },
+    bonusSpawn: () => audio.playSfx('spawn'),
+    bonusEat: () => {
+      audio.playSfx('clean');
+      audio.haptic('clean');
+    },
+    die: () => {
+      audio.playSfx('game-over');
+      audio.haptic('danger');
+    },
+  },
+});
 new AppFlow(
   shell.root,
   game,
@@ -67,4 +90,5 @@ new AppFlow(
   gameOverView,
   levelCompleteView,
   audio,
+  new Map([[GARDEN_SNAKE.id, snake]]),
 ).start();

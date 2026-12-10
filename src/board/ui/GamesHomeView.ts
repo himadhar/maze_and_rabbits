@@ -3,6 +3,8 @@ import type { GameDescriptor, LeaderboardStat } from '../games';
 export interface GameCardData {
   game: GameDescriptor;
   stats: LeaderboardStat[];
+  /** False until the player has a score in this game; the card then invites them in instead. */
+  played: boolean;
 }
 
 /**
@@ -74,11 +76,11 @@ export class GamesHomeView {
   }
 }
 
-function renderCard({ game, stats }: GameCardData): HTMLElement {
+function renderCard({ game, stats, played }: GameCardData): HTMLElement {
   const item = document.createElement('li');
   const card = document.createElement('button');
   card.type = 'button';
-  card.className = 'game-card';
+  card.className = played ? 'game-card' : 'game-card is-new';
   card.dataset.gameId = game.id;
   card.setAttribute('aria-label', `Play ${game.title}`);
 
@@ -91,6 +93,12 @@ function renderCard({ game, stats }: GameCardData): HTMLElement {
     img.loading = 'lazy';
     art.append(img);
   }
+  if (!played) {
+    const ribbon = document.createElement('span');
+    ribbon.className = 'game-card-ribbon';
+    ribbon.textContent = 'NEW';
+    art.append(ribbon);
+  }
 
   const body = document.createElement('div');
   body.className = 'game-card-body';
@@ -101,9 +109,10 @@ function renderCard({ game, stats }: GameCardData): HTMLElement {
   tagline.className = 'game-card-tagline';
   tagline.textContent = game.tagline;
 
-  const list = document.createElement('dl');
-  list.className = 'game-card-stats';
-  for (const stat of stats) {
+  const list = document.createElement(played ? 'dl' : 'p');
+  list.className = played ? 'game-card-stats' : 'game-card-invite';
+  if (!played) list.textContent = 'No scores yet. Be the first on the board!';
+  for (const stat of played ? stats : []) {
     const row = document.createElement('div');
     row.className = 'game-card-stat';
     const value = document.createElement('dd');
@@ -117,7 +126,7 @@ function renderCard({ game, stats }: GameCardData): HTMLElement {
   const play = document.createElement('span');
   play.className = 'game-card-play';
   play.setAttribute('aria-hidden', 'true');
-  play.textContent = 'PLAY';
+  play.textContent = played ? 'PLAY' : 'PLAY NOW ▶';
 
   body.append(title, tagline, list, play);
   card.append(art, body);

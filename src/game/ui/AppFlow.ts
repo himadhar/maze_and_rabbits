@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import { GAMES } from '../../board/catalog';
+import type { BoardGameApp } from '../../board/games';
 import { buildLeaderboard } from '../../board/leaderboard';
 import type { ProfileStore } from '../../board/profiles';
 import { GamesHomeView } from '../../board/ui/GamesHomeView';
@@ -30,6 +31,7 @@ import { SettingsView } from './SettingsView';
 
 export type AppScreen =
   | 'games'
+  | 'game-app'
   | 'home'
   | 'how-to-play'
   | 'settings'
@@ -67,6 +69,8 @@ export class AppFlow {
     private readonly gameOver: GameOverView,
     private readonly levelComplete: LevelCompleteView,
     private readonly audio: AudioBus,
+    /** Other games on the board, keyed by game id. Maze and Rabbits is driven by this class. */
+    private readonly apps: ReadonlyMap<string, BoardGameApp> = new Map(),
   ) {
     this.games = new GamesHomeView(root);
     this.home = new HomeView(root);
@@ -96,7 +100,9 @@ export class AppFlow {
   private bind(): void {
     this.games.onOpen((gameId) => {
       if (gameId === MAZE_AND_RABBITS.id) this.enterGame();
+      else this.openApp(gameId);
     });
+    for (const app of this.apps.values()) app.onExit(() => this.showGames());
     this.games.onProfile(() => this.openPlayers('games'));
     this.home.onGames(() => this.showGames());
     this.home.onPlay(() => this.openIntro(this.progress.nextPlayLevel(), 'home'));
@@ -208,12 +214,24 @@ export class AppFlow {
     this.hideNav();
     this.games.show(
       this.profiles.active.name,
-      GAMES.map((game) => ({
-        game,
-        stats: game.cardStats(this.profiles.gameStorage(game.id)),
-      })),
+      GAMES.map((game) => {
+        const storage = this.profiles.gameStorage(game.id);
+        return {
+          game,
+          stats: game.cardStats(storage),
+          played: game.standing(storage) !== null,
+        };
+      }),
     );
     this.setScreen('games');
+  }
+
+  private openApp(gameId: string): void {
+    const app = this.apps.get(gameId);
+    if (!app) return;
+    this.hideNav();
+    app.open();
+    this.setScreen('game-app');
   }
 
   private openPlayers(from: 'games' | 'home'): void {
@@ -327,6 +345,7 @@ export class AppFlow {
   }
 
   private hideNav(): void {
+    for (const app of this.apps.values()) app.close();
     this.games.hide();
     this.home.hide();
     this.howToPlay.hide();
@@ -392,7 +411,7 @@ export class AppFlow {
     const target = event.target;
     if (!(target instanceof Element)) return;
     const button = target.closest('button');
-    if (!button || button.closest('.play-area')) return;
+    if (!button || button.closest('.play-area, [data-quiet]')) return;
     this.audio.unlock();
     this.audio.playSfx('ui-click');
   };

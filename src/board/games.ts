@@ -27,3 +27,13 @@ export interface GameDescriptor {
   /** Stats shown on this game's Games home card for one profile (zeroes when unplayed). */
   cardStats(storage: KeyValueStore): LeaderboardStat[];
 }
+
+/**
+ * A game with its own screens. The board opens it from its card; it calls the exit
+ * handler when the player wants to go back to the Games home.
+ */
+export interface BoardGameApp {
+  open(): void;
+  close(): void;
+  onExit(handler: () => void): void;
+}

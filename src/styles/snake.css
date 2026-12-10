@@ -1,0 +1,461 @@
+/*
+ * Garden Snake: "veggie patch at sunset".
+ * Shares the board's parchment cards and wood frames; its own accents are
+ * sunset orange, tilled-soil brown and garden green, with pumpkin buttons.
+ */
+.snake-app {
+  --snake-sky-top: #ffd98a;
+  --snake-sky-mid: #ffa95a;
+  --snake-sky-low: #e8763a;
+  --snake-soil: #6b4226;
+  --snake-green: #3f8f3a;
+  --snake-green-dark: #2a5d27;
+  --snake-pumpkin: #f08c2e;
+  --snake-pumpkin-light: #ffb65c;
+  --snake-pumpkin-edge: #8a4a12;
+  --snake-pumpkin-shadow: #6e3a0c;
+
+  position: absolute;
+  inset: 0;
+  z-index: 21;
+  overflow: hidden;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 82% 14%, rgba(255, 241, 196, 0.9) 0 46px, transparent 48px),
+    linear-gradient(180deg, transparent 62%, rgba(47, 106, 50, 0.9) 62% 70%, var(--snake-soil) 70%),
+    linear-gradient(
+      180deg,
+      var(--snake-sky-top) 0%,
+      var(--snake-sky-mid) 40%,
+      var(--snake-sky-low) 62%
+    );
+}
+
+.snake-app[hidden] {
+  display: none;
+}
+
+.snake-menu,
+.snake-play,
+.snake-overlay {
+  display: none;
+}
+
+.snake-app[data-view='menu'] .snake-menu {
+  display: grid;
+}
+
+.snake-app:not([data-view='menu']) .snake-play {
+  display: grid;
+}
+
+.snake-app[data-view='paused'] .snake-overlay-pause,
+.snake-app[data-view='over'] .snake-overlay-over {
+  display: grid;
+}
+
+/* ---------- shared card + buttons ---------- */
+
+.snake-card {
+  width: min(400px, 100%);
+  padding: 22px 20px 20px;
+  border: 4px solid #3d2114;
+  border-radius: 22px;
+  background: radial-gradient(circle at 50% 0%, #fff3d4 0%, #f4e3c1 42%, #e4c48a 100%);
+  box-shadow:
+    0 10px 0 #5c301c,
+    0 18px 28px rgba(36, 22, 13, 0.35);
+  text-align: center;
+}
+
+.snake-title {
+  margin: 0 0 10px;
+  color: var(--snake-pumpkin);
+  font-family: 'Lilita One', 'Trebuchet MS', sans-serif;
+  font-size: clamp(30px, 9vw, 42px);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-shadow:
+    0 3px 0 var(--snake-pumpkin-shadow),
+    0 0 1px var(--snake-pumpkin-shadow);
+}
+
+.snake-copy {
+  margin: 0 0 16px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.snake-copy b {
+  color: #b86b06;
+}
+
+.snake-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.snake-btn {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  border: 3px solid #3d2114;
+  border-radius: 14px;
+  background: linear-gradient(#f7e7c2, #e2c48a);
+  color: var(--ink);
+  font-family: 'Lilita One', 'Trebuchet MS', sans-serif;
+  font-size: 22px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #8a6230;
+}
+
+.snake-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #8a6230;
+}
+
+.snake-btn-primary {
+  border-color: var(--snake-pumpkin-edge);
+  background: linear-gradient(var(--snake-pumpkin-light), var(--snake-pumpkin));
+  color: white;
+  text-shadow: 0 2px 0 rgba(110, 58, 12, 0.6);
+  box-shadow: 0 5px 0 var(--snake-pumpkin-shadow);
+}
+
+.snake-btn-primary:active {
+  box-shadow: 0 2px 0 var(--snake-pumpkin-shadow);
+}
+
+/* ---------- menu ---------- */
+
+.snake-menu {
+  position: absolute;
+  inset: 0;
+  place-items: center;
+  align-content: safe center;
+  overflow-y: auto;
+  touch-action: pan-y;
+  padding: max(68px, calc(var(--safe-top) + 60px)) max(16px, var(--safe-right))
+    max(16px, var(--safe-bottom)) max(16px, var(--safe-left));
+}
+
+.snake-exit {
+  position: absolute;
+}
+
+.snake-menu-art {
+  display: block;
+  width: calc(100% + 40px);
+  margin: -22px -20px 14px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-bottom: 4px solid #3d2114;
+  border-radius: 18px 18px 0 0;
+}
+
+.snake-menu-card {
+  overflow: hidden;
+}
+
+.snake-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.snake-modes button {
+  appearance: none;
+  display: grid;
+  gap: 2px;
+  min-height: 58px;
+  padding: 6px 4px;
+  border: 3px solid #3d2114;
+  border-radius: 12px;
+  background: #fff8e6;
+  color: var(--ink);
+  font-family: 'Lilita One', 'Trebuchet MS', sans-serif;
+  font-size: 18px;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+.snake-modes small {
+  font-family: Nunito, 'Trebuchet MS', sans-serif;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  opacity: 0.75;
+}
+
+.snake-modes button.is-selected {
+  border-color: var(--snake-green-dark);
+  background: linear-gradient(#8fbc4a, var(--snake-green));
+  color: white;
+}
+
+.snake-best {
+  margin: 0 0 14px;
+  font-weight: 800;
+}
+
+.snake-best b {
+  color: var(--wood);
+  font-family: 'Lilita One', 'Trebuchet MS', sans-serif;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+/* ---------- play ---------- */
+
+.snake-play {
+  position: absolute;
+  inset: 0;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: max(12px, var(--safe-top)) max(12px, var(--safe-right)) max(12px, var(--safe-bottom))
+    max(12px, var(--safe-left));
+}
+
+.snake-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: min(560px, 100%);
+  height: 52px;
+  margin: 0 auto;
+  padding: 0 14px 0 6px;
+  border: 3px solid #3d2114;
+  border-radius: 18px;
+  background: linear-gradient(#8a4b2a, #5c301c);
+  color: var(--parchment);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  font-size: clamp(13px, 3.6vw, 16px);
+}
+
+.snake-hud b {
+  font-family: 'Lilita One', 'Trebuchet MS', sans-serif;
+  font-size: 1.25em;
+  font-weight: 400;
+  color: #ffd98a;
+}
+
+.snake-hud-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.snake-hud-apple {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff8a7a, var(--barn-red) 60%, #8f1414);
+  box-shadow: 0 0 0 2px #3d2114;
+}
+
+.snake-hud-btn {
+  appearance: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 2px solid #3d2114;
+  border-radius: 10px;
+  background: linear-gradient(#f7e7c2, #e2c48a);
+  color: var(--ink);
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #8a6230;
+}
+
+.snake-stage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  touch-action: none;
+}
+
+.snake-board {
+  position: relative;
+  box-sizing: content-box;
+  overflow: hidden;
+  border: 4px solid #3d2114;
+  border-radius: 14px;
+  background: var(--snake-soil);
+  box-shadow:
+    0 0 0 4px #c98d55,
+    0 0 0 7px #3d2114,
+    0 12px 0 3px #3d2114,
+    0 20px 26px rgba(36, 22, 13, 0.4);
+}
+
+.snake-board canvas {
+  display: block;
+}
+
+.snake-ready {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  margin: 0;
+  padding: 10px 16px;
+  transform: translateX(-50%);
+  border: 3px solid #3d2114;
+  border-radius: 14px;
+  background: rgba(255, 248, 230, 0.94);
+  box-shadow: 0 4px 0 #5c301c;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: snake-bob 1.4s ease-in-out infinite;
+}
+
+.snake-app:not([data-view='ready']) .snake-ready {
+  display: none;
+}
+
+@keyframes snake-bob {
+  50% {
+    transform: translate(-50%, -4px);
+  }
+}
+
+/* D-pad: only on touch screens. */
+.snake-pad {
+  display: none;
+  grid-template-columns: repeat(3, 60px);
+  grid-template-rows: repeat(2, 54px);
+  grid-template-areas:
+    '. up .'
+    'left down right';
+  gap: 6px;
+  justify-content: center;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .snake-pad {
+    display: grid;
+  }
+}
+
+.snake-pad-btn {
+  appearance: none;
+  border: 3px solid #3d2114;
+  border-radius: 14px;
+  background: linear-gradient(#f7e7c2, #e2c48a);
+  color: var(--ink);
+  font-size: 20px;
+  touch-action: none;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #8a6230;
+}
+
+.snake-pad-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #8a6230;
+}
+
+.snake-pad-up {
+  grid-area: up;
+}
+
+.snake-pad-left {
+  grid-area: left;
+}
+
+.snake-pad-down {
+  grid-area: down;
+}
+
+.snake-pad-right {
+  grid-area: right;
+}
+
+/* ---------- pause / game over ---------- */
+
+.snake-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  place-items: center;
+  align-content: safe center;
+  overflow-y: auto;
+  touch-action: pan-y;
+  padding: max(16px, var(--safe-top)) max(16px, var(--safe-right)) max(16px, var(--safe-bottom))
+    max(16px, var(--safe-left));
+  background: rgba(61, 33, 20, 0.55);
+}
+
+.snake-overlay .snake-card {
+  width: min(360px, 100%);
+}
+
+.snake-overlay-over .snake-title {
+  font-size: clamp(36px, 11vw, 48px);
+}
+
+.snake-new-best {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 4px 14px;
+  border: 3px solid var(--snake-green-dark);
+  border-radius: 999px;
+  background: linear-gradient(#8fbc4a, var(--snake-green));
+  color: white;
+  font-family: 'Lilita One', 'Trebuchet MS', sans-serif;
+  letter-spacing: 0.08em;
+  transform: rotate(-3deg);
+}
+
+.snake-new-best[hidden] {
+  display: none;
+}
+
+.snake-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0 0 18px;
+}
+
+.snake-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 8px 4px;
+  border: 3px solid #3d2114;
+  border-radius: 12px;
+  background: #fff8e6;
+}
+
+.snake-stats dd {
+  margin: 0;
+  color: var(--wood);
+  font-family: 'Lilita One', 'Trebuchet MS', sans-serif;
+  font-size: 24px;
+}
+
+.snake-stats dt {
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+@media (max-height: 620px) {
+  .snake-menu-art {
+    display: none;
+  }
+
+  .snake-card {
+    padding: 16px 16px 14px;
+  }
+}

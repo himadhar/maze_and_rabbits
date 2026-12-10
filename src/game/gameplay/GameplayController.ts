@@ -3,21 +3,28 @@ import type { Player } from '../entities/Player';
 import type { InputManager } from '../input/InputManager';
 import { corridorDashDestination } from '../maze/dash';
 import type { Maze } from '../maze/Maze';
+import { getMaze } from '../maze/registry';
 import type { RabbitManager } from '../rabbits/RabbitManager';
 
 export class GameplayController {
   private carriedScore = 0;
   private levelConfig: LevelConfig;
   private paused = false;
+  private currentMaze: Maze;
 
   constructor(
     readonly player: Player,
     readonly rabbits: RabbitManager,
-    private readonly maze: Maze,
+    maze: Maze,
     private readonly input: InputManager,
     levelConfig: LevelConfig,
   ) {
     this.levelConfig = levelConfig;
+    this.currentMaze = maze;
+  }
+
+  get maze(): Maze {
+    return this.currentMaze;
   }
 
   get score(): number {
@@ -78,11 +85,12 @@ export class GameplayController {
   startLevel(config: LevelConfig): void {
     this.paused = false;
     this.levelConfig = config;
+    this.currentMaze = getMaze(config.mazeId);
     this.player.speed = config.playerSpeed;
     this.player.cancelDash();
     const start = this.maze.playerStartWorld();
     this.player.x = start.x;
     this.player.y = start.y;
-    this.rabbits.loadLevel(config);
+    this.rabbits.loadLevel(config, this.currentMaze);
   }
 }

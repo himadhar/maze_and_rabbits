@@ -93,6 +93,7 @@ export class InputManager {
 
     const onKeyDown = (event: Event) => {
       const keyboardEvent = event as KeyboardEvent;
+      if (isTextEntryTarget(keyboardEvent.target)) return;
       if (isShiftKey(keyboardEvent) && !keyboardEvent.repeat) {
         const held = this.getDirection();
         if (held.x !== 0 || held.y !== 0) {
@@ -114,6 +115,7 @@ export class InputManager {
 
     const onKeyUp = (event: Event) => {
       const keyboardEvent = event as KeyboardEvent;
+      if (isTextEntryTarget(keyboardEvent.target)) return;
       const action = actionFromKeyboardEvent(keyboardEvent);
       if (!action) return;
       keyboardEvent.preventDefault();
@@ -195,4 +197,15 @@ function isShiftKey(event: KeyboardEvent): boolean {
 
 function now(): number {
   return typeof performance !== 'undefined' ? performance.now() : Date.now();
+}
+
+/** Typing a name (e.g. "Sasha D") must not be swallowed as WASD / Space game input. */
+export function isTextEntryTarget(target: EventTarget | null): boolean {
+  if (typeof HTMLElement === 'undefined' || !(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+  if (target instanceof HTMLTextAreaElement) return true;
+  if (target instanceof HTMLInputElement) {
+    return !['button', 'checkbox', 'radio', 'range', 'submit', 'reset'].includes(target.type);
+  }
+  return false;
 }

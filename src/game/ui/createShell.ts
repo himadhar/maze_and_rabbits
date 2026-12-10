@@ -78,6 +78,11 @@ export function createShell(target: HTMLElement): GameShell {
         </div>
       </div>
       <div class="nav-screen" id="home-screen" hidden aria-hidden="true">
+        <button class="profile-chip" type="button" data-home-profile aria-label="Change player">
+          <span class="profile-chip-label">Playing as</span>
+          <span class="profile-chip-name" data-home-profile-name>Player 1</span>
+          <span class="profile-chip-action" aria-hidden="true">CHANGE</span>
+        </button>
         <div class="nav-card home-card">
           <h1 class="home-title" id="home-title">
             <span class="home-ears" aria-hidden="true"></span>
@@ -87,9 +92,41 @@ export function createShell(target: HTMLElement): GameShell {
           </h1>
           <div class="home-actions">
             <button class="nav-btn nav-btn-primary" type="button" data-home-play>PLAY</button>
-            <button class="nav-btn" type="button" data-home-levels>LEVELS</button>
-            <button class="nav-btn" type="button" data-home-howto>HOW TO PLAY</button>
-            <button class="nav-btn" type="button" data-home-settings>SETTINGS</button>
+            <div class="home-secondary">
+              <button class="nav-btn" type="button" data-home-levels>LEVELS</button>
+              <button class="nav-btn" type="button" data-home-leaderboard>LEADERBOARD</button>
+              <button class="nav-btn" type="button" data-home-howto>HOW TO PLAY</button>
+              <button class="nav-btn" type="button" data-home-settings>SETTINGS</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav-screen" id="players-screen" hidden aria-hidden="true">
+        <div class="nav-card">
+          <h1 class="nav-title">PLAYERS</h1>
+          <p class="nav-copy players-hint">Each player keeps their own levels and scores on this device.</p>
+          <ul class="player-list" data-player-list></ul>
+          <form class="player-add" data-player-add novalidate>
+            <input class="player-input" type="text" data-player-new-name maxlength="16" placeholder="New player name" aria-label="New player name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" />
+            <button class="nav-btn nav-btn-primary player-add-btn" type="submit">ADD</button>
+          </form>
+          <p class="player-error" data-player-error role="alert" hidden></p>
+          <div class="nav-actions">
+            <button class="nav-btn" type="button" data-players-back>BACK</button>
+          </div>
+        </div>
+      </div>
+      <div class="nav-screen" id="leaderboard-screen" hidden aria-hidden="true">
+        <div class="nav-card">
+          <h1 class="nav-title">LEADERBOARD</h1>
+          <p class="nav-kicker" data-leaderboard-game>MAZE AND RABBITS</p>
+          <table class="leaderboard-table" data-leaderboard-table>
+            <thead><tr data-leaderboard-head></tr></thead>
+            <tbody data-leaderboard-rows></tbody>
+          </table>
+          <p class="nav-copy leaderboard-empty" data-leaderboard-empty hidden>No scores yet. Finish a level to get on the board!</p>
+          <div class="nav-actions">
+            <button class="nav-btn" type="button" data-leaderboard-back>BACK</button>
           </div>
         </div>
       </div>

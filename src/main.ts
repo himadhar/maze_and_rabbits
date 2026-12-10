@@ -1,11 +1,14 @@
 import './styles/game.css';
 import { AudioBus } from './game/audio/AudioBus';
 import { createBrowserAudioBackend } from './game/audio/createBackend';
+import { ProfileStore } from './board/profiles';
+import { browserBoardStorage } from './board/storage';
+import { MAZE_AND_RABBITS } from './game/boardEntry';
 import { PROGRESS_STORAGE_KEY } from './game/config/constants';
 import { createGame } from './game/createGame';
 import { InputManager } from './game/input/InputManager';
 import { ResponsiveLayoutManager } from './game/layout/ResponsiveLayoutManager';
-import { ProgressionStore, type KeyValueStore } from './game/progress/ProgressionStore';
+import { ProgressionStore } from './game/progress/ProgressionStore';
 import { AppFlow } from './game/ui/AppFlow';
 import { createShell } from './game/ui/createShell';
 import { GameOverView } from './game/ui/GameOverView';
@@ -27,7 +30,14 @@ new TouchControls(shell.root, input).bind();
 const hudView = new HudView(shell.hud);
 const gameOverView = new GameOverView(shell.root);
 const levelCompleteView = new LevelCompleteView(shell.root);
-const progress = new ProgressionStore(browserStorage());
+// Saves from before profiles existed move into the first profile ("Player 1") once.
+const profiles = new ProfileStore(browserBoardStorage(), {
+  legacy: [{ gameId: MAZE_AND_RABBITS.id, key: PROGRESS_STORAGE_KEY }],
+});
+const progress = new ProgressionStore(
+  profiles.gameStorage(MAZE_AND_RABBITS.id),
+  profiles.deviceStorage(MAZE_AND_RABBITS.id),
+);
 const audio = new AudioBus(() => progress.settings, createBrowserAudioBackend());
 const game = createGame(
   shell.mazeStage,
@@ -49,6 +59,7 @@ new AppFlow(
   shell.root,
   game,
   progress,
+  profiles,
   layout,
   input,
   hudView,
@@ -56,19 +67,3 @@ new AppFlow(
   levelCompleteView,
   audio,
 ).start();
-
-function browserStorage(): KeyValueStore {
-  try {
-    const storage = window.localStorage;
-    storage.getItem(PROGRESS_STORAGE_KEY);
-    return storage;
-  } catch {
-    const data = new Map<string, string>();
-    return {
-      getItem: (key) => data.get(key) ?? null,
-      setItem: (key, value) => {
-        data.set(key, value);
-      },
-    };
-  }
-}

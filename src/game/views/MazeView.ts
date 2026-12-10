@@ -24,8 +24,15 @@ export class MazeView {
 
   constructor(
     private readonly scene: Phaser.Scene,
-    private readonly maze: Maze,
+    private maze: Maze,
   ) {}
+
+  /** Swap the layout; the next applyTheme repaints even if the world is unchanged. */
+  setMaze(maze: Maze): void {
+    if (maze === this.maze) return;
+    this.maze = maze;
+    this.themeId = '';
+  }
 
   applyTheme(world: string): void {
     const theme = themeForWorld(world);

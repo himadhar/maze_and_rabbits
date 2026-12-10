@@ -5,7 +5,7 @@ import { LEVELS, getLevelConfig } from '../config/levels';
 import { Player } from '../entities/Player';
 import { GameplayController } from '../gameplay/GameplayController';
 import type { InputManager } from '../input/InputManager';
-import { MAZE_A } from '../maze/mazeA';
+import { getMaze } from '../maze/registry';
 import type { Maze } from '../maze/Maze';
 import type { ProgressionStore } from '../progress/ProgressionStore';
 import { resolveStartLevel } from '../progress/startLevel';
@@ -59,10 +59,10 @@ export class GameScene extends Phaser.Scene {
       LevelCompleteView | undefined;
     this.progress = this.registry.get('progress') as ProgressionStore | undefined;
     this.audio = this.registry.get('audio') as AudioBus | undefined;
-    this.maze = MAZE_A;
+    const level = resolvePlayLevel(this, this.progress);
+    this.maze = getMaze(level.mazeId);
     this.mazeView = new MazeView(this, this.maze);
 
-    const level = resolvePlayLevel(this, this.progress);
     const start = this.maze.playerStartWorld();
     this.player = new Player(start.x, start.y, PLAYER_RADIUS, level.playerSpeed);
     this.playerView = new PlayerView(this, this.player);
@@ -221,6 +221,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   private applyWorldArt(): void {
+    this.maze = this.gameplay.maze;
+    this.mazeView.setMaze(this.maze);
     const world = this.worldName();
     this.mazeView.applyTheme(world);
     this.fxView.applyTheme(world, this.gameplay.isFrozen);
@@ -258,7 +260,10 @@ export class GameScene extends Phaser.Scene {
       getPlayerPosition: () => ({ x: this.player.x, y: this.player.y }),
       getInput: () => this.inputManager.snapshot(),
       consumeCleanPressed: () => this.inputManager.consumeCleanPressed(),
-      getBasket: () => ({ collected: this.rabbits.collected, required: this.rabbits.required }),
+      getBasket: () => ({
+        collected: this.rabbits.collected,
+        required: this.rabbits.required,
+      }),
       getRabbits: () =>
         this.rabbits.actives.map((rabbit) => ({
           kind: rabbit.kind,

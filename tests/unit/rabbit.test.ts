@@ -4,6 +4,7 @@ import { getLevelConfig } from '@/game/config/levels';
 import { Player } from '@/game/entities/Player';
 import { InputManager } from '@/game/input/InputManager';
 import { MAZE_A } from '@/game/maze/mazeA';
+import { getMaze } from '@/game/maze/registry';
 import { GameplayController } from '@/game/gameplay/GameplayController';
 import { pickRabbitKind } from '@/game/rabbits/kind';
 import { RabbitManager } from '@/game/rabbits/RabbitManager';
@@ -620,5 +621,27 @@ describe('GameplayController', () => {
     expect(rabbits.required).toBe(7);
     expect(gameplay.score).toBe(900);
     expect(gameplay.level).toBe(2);
+  });
+
+  it('switches to the next level maze on advance and keeps it on retry', () => {
+    const rabbits = manager({ rabbitsRequired: 1, spawnDelayMs: 1000 });
+    const player = playerAt(1, 1);
+    const input = new InputManager();
+    const gameplay = new GameplayController(player, rabbits, MAZE_A, input, getLevelConfig(2));
+
+    gameplay.advance(getLevelConfig(3));
+    expect(gameplay.maze).toBe(getMaze('maze-b'));
+    expect(player.x).toBe(getMaze('maze-b').playerStartWorld().x);
+
+    gameplay.restart();
+    expect(gameplay.maze).toBe(getMaze('maze-b'));
+
+    // Rabbits spawn on the new maze's nodes, not Maze A's.
+    for (let i = 0; i < 30; i += 1) gameplay.update(0.05);
+    const nodes = getMaze('maze-b').spawnNodes;
+    expect(rabbits.actives.length).toBeGreaterThan(0);
+    for (const rabbit of rabbits.actives) {
+      expect(nodes.some((node) => node.col === rabbit.col && node.row === rabbit.row)).toBe(true);
+    }
   });
 });

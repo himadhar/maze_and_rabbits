@@ -12,6 +12,7 @@ export const FAST_RESCUE_RATIO = 0.5;
 export const DASH_TAP_WINDOW_MS = 320;
 export const DASH_SPEED_MULTIPLIER = 2.5;
 export const PROGRESS_STORAGE_KEY = 'maze-and-rabbits-progress';
+export const SETTINGS_STORAGE_KEY = 'maze-and-rabbits-settings';
 export const SCORE = {
   normal: 100,
   dirty: 200,

@@ -1,11 +1,9 @@
-import { PROGRESS_STORAGE_KEY } from '../config/constants';
+import { PROGRESS_STORAGE_KEY, SETTINGS_STORAGE_KEY } from '../config/constants';
 import { LEVELS } from '../config/levels';
+import type { KeyValueStore } from '../../board/storage';
 import { DEFAULT_SETTINGS, parseSettings, type GameSettings } from './settings';
 
-export interface KeyValueStore {
-  getItem(key: string): string | null;
-  setItem(key: string, value: string): void;
-}
+export type { KeyValueStore };
 
 interface ProgressData {
   highestUnlockedLevel: number;
@@ -13,7 +11,6 @@ interface ProgressData {
   levelScores: Record<string, number>;
   levelTimes: Record<string, number>;
   tutorialCompleted: boolean;
-  settings: GameSettings;
 }
 
 const MAX_LEVEL = LEVELS.length;
@@ -25,7 +22,6 @@ function emptyProgress(): ProgressData {
     levelScores: {},
     levelTimes: {},
     tutorialCompleted: false,
-    settings: { ...DEFAULT_SETTINGS },
   };
 }
 
@@ -58,18 +54,62 @@ function parseProgress(raw: string | null): ProgressData {
       levelScores: asScoreMap(parsed.levelScores),
       levelTimes: asScoreMap(parsed.levelTimes),
       tutorialCompleted: parsed.tutorialCompleted === true,
-      settings: parseSettings(parsed.settings),
     };
   } catch {
     return emptyProgress();
   }
 }
 
+/** Settings used to live inside the progress save; read them so they can be carried over. */
+function legacySettings(raw: string | null): GameSettings | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as { settings?: unknown };
+    return parsed.settings ? parseSettings(parsed.settings) : null;
+  } catch {
+    return null;
+  }
+}
+
+function parseStoredSettings(raw: string): GameSettings {
+  try {
+    return parseSettings(JSON.parse(raw));
+  } catch {
+    return { ...DEFAULT_SETTINGS };
+  }
+}
+
+/**
+ * Progress (unlocks, scores, tutorial) lives in `storage` — per player.
+ * Settings live in `settingsStorage` — per device, shared by every player.
+ */
 export class ProgressionStore {
   private data: ProgressData;
+  private settingsData: GameSettings;
 
-  constructor(private readonly storage: KeyValueStore) {
+  constructor(
+    private storage: KeyValueStore,
+    private readonly settingsStorage: KeyValueStore = storage,
+  ) {
+    const rawProgress = storage.getItem(PROGRESS_STORAGE_KEY);
+    this.data = parseProgress(rawProgress);
+    const rawSettings = settingsStorage.getItem(SETTINGS_STORAGE_KEY);
+    if (rawSettings !== null) {
+      this.settingsData = parseStoredSettings(rawSettings);
+    } else {
+      this.settingsData = legacySettings(rawProgress) ?? { ...DEFAULT_SETTINGS };
+      if (rawProgress !== null) this.persistSettings();
+    }
+  }
+
+  /** Point at another player's save and reload it. Device settings are unaffected. */
+  useStorage(storage: KeyValueStore): void {
+    this.storage = storage;
     this.data = parseProgress(storage.getItem(PROGRESS_STORAGE_KEY));
+  }
+
+  get levelsCleared(): number {
+    return Object.keys(this.data.levelScores).length;
   }
 
   get highestUnlockedLevel(): number {
@@ -85,7 +125,7 @@ export class ProgressionStore {
   }
 
   get settings(): GameSettings {
-    return { ...this.data.settings };
+    return { ...this.settingsData };
   }
 
   bestScore(level: number): number | undefined {
@@ -112,8 +152,8 @@ export class ProgressionStore {
   }
 
   setSettings(patch: Partial<GameSettings>): void {
-    this.data.settings = parseSettings({ ...this.data.settings, ...patch });
-    this.persist();
+    this.settingsData = parseSettings({ ...this.settingsData, ...patch });
+    this.persistSettings();
   }
 
   recordCompletion(level: number, levelScore: number, timeMs: number, sessionScore: number): void {
@@ -136,5 +176,9 @@ export class ProgressionStore {
 
   private persist(): void {
     this.storage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(this.data));
+  }
+
+  private persistSettings(): void {
+    this.settingsStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(this.settingsData));
   }
 }

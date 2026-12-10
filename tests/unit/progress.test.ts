@@ -91,7 +91,46 @@ describe('ProgressionStore', () => {
       unknown
     >;
     expect(raw.tutorialCompleted).toBe(true);
-    expect(raw.settings).toMatchObject({ music: false, touchControls: 'off' });
+    expect(raw.settings).toBeUndefined();
+    expect(JSON.parse(storage.getItem('maze-and-rabbits-settings') ?? '{}')).toMatchObject({
+      music: false,
+      touchControls: 'off',
+    });
+  });
+
+  it('keeps settings in their own storage so they survive switching saves', () => {
+    const device = memoryStorage();
+    const ann = memoryStorage();
+    const bo = memoryStorage();
+    const store = new ProgressionStore(ann, device);
+    store.setSettings({ music: false });
+    store.recordCompletion(1, 100, 1000, 100);
+
+    store.useStorage(bo);
+    expect(store.settings.music).toBe(false);
+    expect(store.highestUnlockedLevel).toBe(1);
+    expect(ann.getItem('maze-and-rabbits-settings')).toBeNull();
+  });
+
+  it('carries settings from an older save into device settings once', () => {
+    const device = memoryStorage();
+    const save = memoryStorage({
+      'maze-and-rabbits-progress': JSON.stringify({
+        highestUnlockedLevel: 2,
+        settings: { music: false, touchControls: 'on' },
+      }),
+    });
+    const store = new ProgressionStore(save, device);
+    expect(store.settings).toMatchObject({ music: false, touchControls: 'on' });
+    expect(JSON.parse(device.getItem('maze-and-rabbits-settings') ?? '{}')).toMatchObject({
+      music: false,
+    });
+
+    // Another player's older save does not overwrite the now-established device settings.
+    const other = memoryStorage({
+      'maze-and-rabbits-progress': JSON.stringify({ settings: { music: true } }),
+    });
+    expect(new ProgressionStore(other, device).settings.music).toBe(false);
   });
 
   it('recovers missing tutorial and settings keys from older saves', () => {

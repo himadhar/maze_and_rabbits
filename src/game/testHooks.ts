@@ -33,6 +33,8 @@ export interface GameTestHooks {
   setRabbitTimers?: (remainingVisibleMs: number) => void;
   getAudioUnlocked?: () => boolean;
   getFxBudget?: () => 'full' | 'reduced';
+  getProfile?: () => { id: string; name: string };
+  getProfiles?: () => string[];
 }
 
 declare global {

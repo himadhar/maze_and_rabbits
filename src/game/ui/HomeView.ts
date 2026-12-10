@@ -27,6 +27,19 @@ export class HomeView {
     this.overlay?.querySelector('[data-home-howto]')?.addEventListener('click', handler);
   }
 
+  setProfileName(name: string): void {
+    const label = this.overlay?.querySelector('[data-home-profile-name]');
+    if (label) label.textContent = name;
+  }
+
+  onProfile(handler: () => void): void {
+    this.overlay?.querySelector('[data-home-profile]')?.addEventListener('click', handler);
+  }
+
+  onLeaderboard(handler: () => void): void {
+    this.overlay?.querySelector('[data-home-leaderboard]')?.addEventListener('click', handler);
+  }
+
   onSettings(handler: () => void): void {
     this.overlay?.querySelector('[data-home-settings]')?.addEventListener('click', handler);
   }

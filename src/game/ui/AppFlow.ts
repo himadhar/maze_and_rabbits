@@ -1,4 +1,7 @@
 import type Phaser from 'phaser';
+import { buildLeaderboard } from '../../board/leaderboard';
+import type { ProfileStore } from '../../board/profiles';
+import { MAZE_AND_RABBITS } from '../boardEntry';
 import type { AudioBus } from '../audio/AudioBus';
 import { shouldAttemptAudioUnlock } from '../audio/unlock';
 import { getLevelConfig } from '../config/levels';
@@ -17,12 +20,22 @@ import { HowToPlayView } from './HowToPlayView';
 import type { HudView } from './HudView';
 import { LevelIntroView } from './LevelIntroView';
 import type { LevelCompleteView } from './LevelCompleteView';
+import { LeaderboardView } from './LeaderboardView';
 import { LevelSelectView } from './LevelSelectView';
 import { PauseView } from './PauseView';
+import { PlayersView } from './PlayersView';
 import { SettingsView } from './SettingsView';
 
 export type AppScreen =
-  'home' | 'how-to-play' | 'settings' | 'level-select' | 'level-intro' | 'playing' | 'paused';
+  | 'home'
+  | 'how-to-play'
+  | 'settings'
+  | 'level-select'
+  | 'level-intro'
+  | 'players'
+  | 'leaderboard'
+  | 'playing'
+  | 'paused';
 
 export class AppFlow {
   private screen: AppScreen = 'home';
@@ -35,11 +48,14 @@ export class AppFlow {
   private readonly levelSelect: LevelSelectView;
   private readonly levelIntro: LevelIntroView;
   private readonly pauseView: PauseView;
+  private readonly players: PlayersView;
+  private readonly leaderboard: LeaderboardView;
 
   constructor(
     private readonly root: HTMLElement,
     private readonly game: Phaser.Game,
     private readonly progress: ProgressionStore,
+    private readonly profiles: ProfileStore,
     private readonly layout: ResponsiveLayoutManager,
     private readonly input: InputManager,
     private readonly hud: HudView,
@@ -53,6 +69,8 @@ export class AppFlow {
     this.levelSelect = new LevelSelectView(root);
     this.levelIntro = new LevelIntroView(root);
     this.pauseView = new PauseView(root);
+    this.players = new PlayersView(root);
+    this.leaderboard = new LeaderboardView(root);
   }
 
   start(): void {
@@ -81,6 +99,32 @@ export class AppFlow {
     this.home.onLevels(() => this.openLevels());
     this.home.onHowToPlay(() => this.openHowToPlay('menu'));
     this.home.onSettings(() => this.openSettings('home'));
+    this.home.onProfile(() => this.openPlayers());
+    this.home.onLeaderboard(() => this.openLeaderboard());
+    this.leaderboard.onBack(() => this.showHome());
+    this.players.bind({
+      validate: (name, exceptId) => this.profiles.validateName(name, exceptId),
+      pick: (id) => {
+        this.switchProfile(id);
+        this.enterAsProfile();
+      },
+      create: (name) => {
+        const profile = this.profiles.create(name);
+        this.switchProfile(profile.id);
+        this.enterAsProfile();
+      },
+      rename: (id, name) => {
+        this.profiles.rename(id, name);
+        this.refreshPlayers();
+      },
+      remove: (id) => {
+        const wasActive = this.profiles.active.id === id;
+        this.profiles.remove(id);
+        if (wasActive) this.switchProfile(this.profiles.active.id);
+        this.refreshPlayers();
+      },
+      back: () => this.showHome(),
+    });
     this.howToPlay.onDone(() => {
       this.progress.markTutorialCompleted();
       this.showHome();
@@ -128,6 +172,38 @@ export class AppFlow {
     this.publishHooks();
   }
 
+  /** Load another player's save. Settings are per device, so they stay as they are. */
+  private switchProfile(id: string): void {
+    this.profiles.setActive(id);
+    this.progress.useStorage(this.profiles.gameStorage(MAZE_AND_RABBITS.id));
+    this.home.setProfileName(this.profiles.active.name);
+    this.publishHooks();
+  }
+
+  /** New players see How to Play once (it's tracked per player); others go straight Home. */
+  private enterAsProfile(): void {
+    if (this.progress.tutorialCompleted) this.showHome();
+    else this.openHowToPlay('first-run');
+  }
+
+  private openPlayers(): void {
+    this.hideNav();
+    this.players.show(this.profiles.profiles, this.profiles.active.id);
+    this.setScreen('players');
+  }
+
+  private refreshPlayers(): void {
+    this.players.update(this.profiles.profiles, this.profiles.active.id);
+    this.home.setProfileName(this.profiles.active.name);
+    this.publishHooks();
+  }
+
+  private openLeaderboard(): void {
+    this.hideNav();
+    this.leaderboard.show(MAZE_AND_RABBITS, buildLeaderboard(this.profiles, MAZE_AND_RABBITS));
+    this.setScreen('leaderboard');
+  }
+
   private openHowToPlay(mode: 'first-run' | 'menu'): void {
     this.hideNav();
     this.howToPlay.show(mode);
@@ -160,6 +236,7 @@ export class AppFlow {
   private showHome(): void {
     this.stopPlay();
     this.hideNav();
+    this.home.setProfileName(this.profiles.active.name);
     this.home.show();
     this.setScreen('home');
   }
@@ -224,6 +301,8 @@ export class AppFlow {
     this.settings.hide();
     this.levelSelect.hide();
     this.levelIntro.hide();
+    this.players.hide();
+    this.leaderboard.hide();
   }
 
   private setScreen(screen: AppScreen): void {
@@ -298,6 +377,8 @@ export class AppFlow {
       getTutorialCompleted: () => this.progress.tutorialCompleted,
       getHighestUnlocked: () => this.progress.highestUnlockedLevel,
       getAudioUnlocked: () => this.audio.isUnlocked(),
+      getProfile: () => this.profiles.active,
+      getProfiles: () => this.profiles.profiles.map((profile) => profile.name),
     });
   }
 }

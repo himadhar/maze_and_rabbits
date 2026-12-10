@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { gotoLevel } from './helpers';
 
-test('world themes follow the level worlds without new maze geometry', async ({ page }) => {
+test('world themes follow the level worlds', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
 
   await gotoLevel(page, 1);

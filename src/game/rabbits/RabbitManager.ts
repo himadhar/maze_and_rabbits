@@ -36,7 +36,7 @@ export class RabbitManager {
   private removedThisUpdate = false;
 
   constructor(
-    private readonly maze: Maze,
+    private maze: Maze,
     config: LevelConfig,
     private readonly random: () => number = Math.random,
   ) {
@@ -142,8 +142,9 @@ export class RabbitManager {
     this.placeRabbit(kind, tile.col, tile.row, x, y);
   }
 
-  loadLevel(config: LevelConfig): void {
+  loadLevel(config: LevelConfig, maze: Maze = this.maze): void {
     this.config = config;
+    this.maze = maze;
     this.reset();
   }
 
@@ -230,7 +231,10 @@ export class RabbitManager {
       nodes: this.maze.spawnNodes,
       player: this.maze.worldToTile(player.x, player.y),
       lastNode: this.lastNode,
-      occupied: this.activeRabbits.map((rabbit) => ({ col: rabbit.col, row: rabbit.row })),
+      occupied: this.activeRabbits.map((rabbit) => ({
+        col: rabbit.col,
+        row: rabbit.row,
+      })),
       minTileDistance: minSpawnDistanceForKind(kind),
       random: this.random,
     });

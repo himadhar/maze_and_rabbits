@@ -1,6 +1,8 @@
 import './styles/game.css';
 import './styles/board.css';
 import './styles/snake.css';
+import './styles/gopher.css';
+import type { BoardGameApp } from './board/games';
 import { AudioBus } from './game/audio/AudioBus';
 import { createBrowserAudioBackend } from './game/audio/createBackend';
 import { ProfileStore } from './board/profiles';
@@ -16,6 +18,8 @@ import { createShell } from './game/ui/createShell';
 import { GameOverView } from './game/ui/GameOverView';
 import { HudView } from './game/ui/HudView';
 import { LevelCompleteView } from './game/ui/LevelCompleteView';
+import { GOPHER_WHACK } from './gopher/boardEntry';
+import { WhackApp } from './gopher/WhackApp';
 import { GARDEN_SNAKE } from './snake/boardEntry';
 import { SnakeApp } from './snake/SnakeApp';
 import { TouchControls } from './game/ui/TouchControls';
@@ -79,6 +83,23 @@ const snake = new SnakeApp(shell.root, {
     },
   },
 });
+const gopher = new WhackApp(shell.root, {
+  storage: () => profiles.gameStorage(GOPHER_WHACK.id),
+  // Soft cues only: never 'danger', 'warning' or 'game-over' in this calm game.
+  sounds: {
+    bonk: () => {
+      audio.playSfx('collect');
+      audio.haptic('collect');
+    },
+    hatBonk: () => {
+      audio.playSfx('clean');
+      audio.haptic('clean');
+    },
+    rabbit: () => audio.playSfx('ui-click'),
+    streak: () => audio.playSfx('spawn'),
+    finish: () => audio.playSfx('level-complete'),
+  },
+});
 new AppFlow(
   shell.root,
   game,
@@ -90,5 +111,8 @@ new AppFlow(
   gameOverView,
   levelCompleteView,
   audio,
-  new Map([[GARDEN_SNAKE.id, snake]]),
+  new Map<string, BoardGameApp>([
+    [GARDEN_SNAKE.id, snake],
+    [GOPHER_WHACK.id, gopher],
+  ]),
 ).start();

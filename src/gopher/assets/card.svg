@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd98a"/>
+      <stop offset="0.55" stop-color="#ffa95a"/>
+      <stop offset="1" stop-color="#e8763a"/>
+    </linearGradient>
+    <pattern id="soil" width="40" height="40" patternUnits="userSpaceOnUse">
+      <rect width="40" height="40" fill="#6b4226"/>
+      <rect width="20" height="20" fill="#7a4c2c"/>
+      <rect x="20" y="20" width="20" height="20" fill="#7a4c2c"/>
+    </pattern>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c58a52"/>
+      <stop offset="1" stop-color="#9a6334"/>
+    </linearGradient>
+    <linearGradient id="straw" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe7a0"/>
+      <stop offset="1" stop-color="#e9bf5a"/>
+    </linearGradient>
+    <linearGradient id="mound" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9a6438"/>
+      <stop offset="1" stop-color="#6b4226"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="640" height="360" fill="url(#sky)"/>
+  <circle cx="520" cy="80" r="42" fill="#fff1c4" opacity="0.9"/>
+  <!-- distant hedges -->
+  <path d="M0 140 Q60 108 120 136 T240 130 T360 136 T480 126 T640 140 V180 H0Z" fill="#4f7d2c"/>
+  <path d="M0 160 Q80 140 160 158 T320 154 T480 160 T640 152 V190 H0Z" fill="#2f6a32"/>
+  <!-- fence -->
+  <g fill="#c98d55" stroke="#6b3a24" stroke-width="3">
+    <rect x="0" y="166" width="640" height="10" rx="3"/>
+    <rect x="30" y="150" width="14" height="40" rx="4"/>
+    <rect x="130" y="150" width="14" height="40" rx="4"/>
+    <rect x="230" y="150" width="14" height="40" rx="4"/>
+    <rect x="330" y="150" width="14" height="40" rx="4"/>
+    <rect x="430" y="150" width="14" height="40" rx="4"/>
+    <rect x="530" y="150" width="14" height="40" rx="4"/>
+    <rect x="610" y="150" width="14" height="40" rx="4"/>
+  </g>
+  <!-- tilled patch -->
+  <rect x="0" y="186" width="640" height="174" fill="url(#soil)"/>
+  <rect x="0" y="186" width="640" height="8" fill="#3d2114" opacity="0.35"/>
+
+  <!-- left mound: plain gopher popping up -->
+  <g transform="translate(130 300)">
+    <ellipse cx="0" cy="6" rx="84" ry="30" fill="url(#mound)" stroke="#4a2a16" stroke-width="3"/>
+    <ellipse cx="0" cy="0" rx="50" ry="15" fill="#2b170c"/>
+    <!-- gopher -->
+    <path d="M-40 2 V-62 Q-40 -110 0 -110 Q40 -110 40 -62 V2 Z" fill="url(#fur)" stroke="#5c3518" stroke-width="3"/>
+    <circle cx="-34" cy="-98" r="11" fill="#b67a44" stroke="#5c3518" stroke-width="3"/>
+    <circle cx="34" cy="-98" r="11" fill="#b67a44" stroke="#5c3518" stroke-width="3"/>
+    <circle cx="-34" cy="-98" r="5" fill="#f2b8a0"/>
+    <circle cx="34" cy="-98" r="5" fill="#f2b8a0"/>
+    <path d="M-26 2 V-30 Q-26 -50 0 -50 Q26 -50 26 -30 V2 Z" fill="#f3dcb4"/>
+    <ellipse cx="0" cy="-58" rx="22" ry="15" fill="#f3dcb4"/>
+    <circle cx="-15" cy="-80" r="7" fill="#24160d"/>
+    <circle cx="15" cy="-80" r="7" fill="#24160d"/>
+    <circle cx="-13" cy="-82" r="2.5" fill="#fff"/>
+    <circle cx="17" cy="-82" r="2.5" fill="#fff"/>
+    <ellipse cx="0" cy="-64" rx="7" ry="5" fill="#5c3518"/>
+    <path d="M-10 -56 Q0 -48 10 -56" fill="none" stroke="#5c3518" stroke-width="3" stroke-linecap="round"/>
+    <rect x="-6" y="-53" width="12" height="9" rx="2" fill="#fff" stroke="#5c3518" stroke-width="2"/>
+    <ellipse cx="-27" cy="-62" rx="7" ry="4" fill="#f29a8a" opacity="0.7"/>
+    <ellipse cx="27" cy="-62" rx="7" ry="4" fill="#f29a8a" opacity="0.7"/>
+    <!-- front lip of the hole -->
+    <path d="M-84 6 Q-84 36 0 36 Q84 36 84 6 Q60 18 0 18 Q-60 18 -84 6Z" fill="#6b4226" stroke="#4a2a16" stroke-width="3"/>
+  </g>
+
+  <!-- middle mound: straw-hat gopher, higher up -->
+  <g transform="translate(330 268)">
+    <ellipse cx="0" cy="6" rx="84" ry="30" fill="url(#mound)" stroke="#4a2a16" stroke-width="3"/>
+    <ellipse cx="0" cy="0" rx="50" ry="15" fill="#2b170c"/>
+    <path d="M-40 2 V-62 Q-40 -110 0 -110 Q40 -110 40 -62 V2 Z" fill="url(#fur)" stroke="#5c3518" stroke-width="3"/>
+    <circle cx="-34" cy="-96" r="11" fill="#b67a44" stroke="#5c3518" stroke-width="3"/>
+    <circle cx="34" cy="-96" r="11" fill="#b67a44" stroke="#5c3518" stroke-width="3"/>
+    <path d="M-26 2 V-30 Q-26 -50 0 -50 Q26 -50 26 -30 V2 Z" fill="#f3dcb4"/>
+    <ellipse cx="0" cy="-58" rx="22" ry="15" fill="#f3dcb4"/>
+    <!-- happy closed eyes -->
+    <path d="M-22 -78 Q-15 -86 -8 -78" fill="none" stroke="#24160d" stroke-width="4" stroke-linecap="round"/>
+    <path d="M8 -78 Q15 -86 22 -78" fill="none" stroke="#24160d" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="0" cy="-64" rx="7" ry="5" fill="#5c3518"/>
+    <path d="M-12 -56 Q0 -46 12 -56" fill="none" stroke="#5c3518" stroke-width="3" stroke-linecap="round"/>
+    <rect x="-6" y="-52" width="12" height="9" rx="2" fill="#fff" stroke="#5c3518" stroke-width="2"/>
+    <ellipse cx="-27" cy="-62" rx="7" ry="4" fill="#f29a8a" opacity="0.7"/>
+    <ellipse cx="27" cy="-62" rx="7" ry="4" fill="#f29a8a" opacity="0.7"/>
+    <!-- straw hat -->
+    <g transform="translate(0 -104) rotate(-8)">
+      <ellipse cx="0" cy="0" rx="62" ry="14" fill="url(#straw)" stroke="#9a6a1e" stroke-width="3"/>
+      <path d="M-32 -2 Q-32 -38 0 -38 Q32 -38 32 -2 Z" fill="url(#straw)" stroke="#9a6a1e" stroke-width="3"/>
+      <path d="M-32 -8 Q0 -2 32 -8 L32 -16 Q0 -10 -32 -16 Z" fill="#d94f3d"/>
+      <path d="M-46 2 h10 M-20 6 h10 M10 6 h10 M36 2 h10" stroke="#c9952e" stroke-width="2" stroke-linecap="round"/>
+      <path d="M22 -22 q8 -14 18 -10 q-6 10 -18 10z" fill="#5aae3c" stroke="#2a5d27" stroke-width="2"/>
+    </g>
+    <path d="M-84 6 Q-84 36 0 36 Q84 36 84 6 Q60 18 0 18 Q-60 18 -84 6Z" fill="#6b4226" stroke="#4a2a16" stroke-width="3"/>
+  </g>
+  <!-- sparkles around the hat gopher -->
+  <g fill="#fff8d6">
+    <path d="M250 150 l4 -10 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4z"/>
+    <path d="M412 168 l3 -7 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3z"/>
+  </g>
+
+  <!-- right mound: rabbit peeking -->
+  <g transform="translate(530 300)">
+    <ellipse cx="0" cy="6" rx="84" ry="30" fill="url(#mound)" stroke="#4a2a16" stroke-width="3"/>
+    <ellipse cx="0" cy="0" rx="50" ry="15" fill="#2b170c"/>
+    <!-- ears -->
+    <g transform="rotate(-12 -14 -40)">
+      <ellipse cx="-14" cy="-80" rx="12" ry="34" fill="#f7f3ea" stroke="#8a7a6a" stroke-width="3"/>
+      <ellipse cx="-14" cy="-78" rx="6" ry="24" fill="#f6b8c0"/>
+    </g>
+    <g transform="rotate(14 14 -40)">
+      <ellipse cx="14" cy="-80" rx="12" ry="34" fill="#f7f3ea" stroke="#8a7a6a" stroke-width="3"/>
+      <ellipse cx="14" cy="-78" rx="6" ry="24" fill="#f6b8c0"/>
+    </g>
+    <path d="M-36 2 V-26 Q-36 -52 0 -52 Q36 -52 36 -26 V2 Z" fill="#f7f3ea" stroke="#8a7a6a" stroke-width="3"/>
+    <circle cx="-13" cy="-30" r="6" fill="#24160d"/>
+    <circle cx="13" cy="-30" r="6" fill="#24160d"/>
+    <circle cx="-11" cy="-32" r="2" fill="#fff"/>
+    <circle cx="15" cy="-32" r="2" fill="#fff"/>
+    <path d="M-4 -20 h8 l-4 5z" fill="#f28a9a"/>
+    <ellipse cx="-24" cy="-18" rx="6" ry="3.5" fill="#f6b8c0" opacity="0.8"/>
+    <ellipse cx="24" cy="-18" rx="6" ry="3.5" fill="#f6b8c0" opacity="0.8"/>
+    <path d="M-84 6 Q-84 36 0 36 Q84 36 84 6 Q60 18 0 18 Q-60 18 -84 6Z" fill="#6b4226" stroke="#4a2a16" stroke-width="3"/>
+  </g>
+</svg>

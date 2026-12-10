@@ -2,3 +2,5 @@ node_modules
 dist
 private/
 /CLAUDE.md
+test-results/
+playwright-report/

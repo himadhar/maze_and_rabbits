@@ -154,7 +154,11 @@ export class WhackApp implements BoardGameApp {
     });
     this.q('[data-whack-pause]').addEventListener('click', () => this.togglePause());
     this.q('[data-whack-resume]').addEventListener('click', () => this.resume());
-    this.q('[data-whack-menu]').addEventListener('click', () => this.showMenu());
+    this.q('[data-whack-menu]').addEventListener('click', () => {
+      this.showMenu();
+      // The MENU button is now hidden; PLAY takes focus so Enter starts the next round.
+      this.focus('[data-whack-play]');
+    });
     for (const hole of this.element.querySelectorAll<HTMLElement>('[data-whack-hole]')) {
       const index = Number(hole.dataset.whackHole);
       hole.addEventListener('pointerdown', (event) => {
@@ -275,7 +279,8 @@ export class WhackApp implements BoardGameApp {
   }
 
   private loop = (time: number): void => {
-    const dt = Math.min(MAX_STEP_MS, time - this.lastTime);
+    // The frame's time can be a little before the performance.now() a start or resume took.
+    const dt = Math.max(0, Math.min(MAX_STEP_MS, time - this.lastTime));
     this.lastTime = time;
     if (this.view === 'playing') {
       this.handle(advance(this.state, dt, this.rng));

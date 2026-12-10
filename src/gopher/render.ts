@@ -1,4 +1,5 @@
-import { HOLES, progress } from './logic';
+import { SkyView, skyMarkup } from '../timed/sky';
+import { HOLES } from './logic';
 import type { CritterKind, WhackEvent, WhackState } from './logic';
 
 const SVG_OPEN =
@@ -53,11 +54,6 @@ const CRITTER_ART: Record<CritterKind, string> = {
   rabbit: RABBIT,
 };
 
-/** Floats up in the sky when a time bonus lands. Never a countdown, just a little gift. */
-export const TIME_BONUS_LABEL = '+5s ☀︎';
-
-/** The sun's glide after a time bonus or penalty; matches the transition in gopher.css. */
-const SUN_GLIDE_MS = 600;
 /** Fallback for effects whose animation never ends; longer than every effect animation. */
 const EFFECT_MAX_MS = 1000;
 /** Under reduced motion there is no animation, so a reaction just holds the critter up briefly. */
@@ -70,12 +66,6 @@ export function critterSvg(kind: CritterKind): string {
   return `${SVG_OPEN}${CRITTER_ART[kind]}</svg>`;
 }
 
-/** Sun position for round progress 0..1: x is percent across the sky, y is percent above the horizon. */
-export function sunPosition(p: number): { x: number; y: number } {
-  const t = Math.min(1, Math.max(0, p));
-  return { x: t * 100, y: Math.sin(Math.PI * t) * 100 };
-}
-
 /** The sky strip and the nine holes, as an HTML string. */
 export function gardenMarkup(): string {
   const holes = Array.from(
@@ -86,33 +76,25 @@ export function gardenMarkup(): string {
       '<span class="whack-mound" aria-hidden="true"></span>' +
       '</button>',
   ).join('');
-  return (
-    '<div class="whack-sky" data-whack-sky>' +
-    '<span class="whack-sun" data-whack-sun aria-hidden="true"></span>' +
-    '</div>' +
-    `<div class="whack-grid" data-whack-grid>${holes}</div>`
-  );
+  return `${skyMarkup()}<div class="whack-grid" data-whack-grid>${holes}</div>`;
 }
 
 /** Keeps the garden DOM in step with a round: critters, the sun and little reactions. */
 export class GardenView {
-  private readonly sky: HTMLElement;
+  private readonly sky: SkyView;
   private readonly holes: HTMLElement[];
   private readonly critters: HTMLElement[];
   private readonly shown: (CritterKind | null)[];
-  /** Cleanups for effects still playing, keyed by hole and class, the sky's drift, or a pop element. */
+  /** Cleanups for effects still playing, keyed by hole and class, or a pop element. */
   private readonly effects = new Map<unknown, () => void>();
-  /** Whether the current glide has its target yet; see `sync`. */
-  private glideAimed = false;
 
   constructor(root: HTMLElement) {
-    this.sky = root.querySelector<HTMLElement>('[data-whack-sky]')!;
+    this.sky = new SkyView(root);
     this.holes = Array.from(root.querySelectorAll<HTMLElement>('[data-whack-hole]'));
     this.critters = this.holes.map(
       (hole) => hole.querySelector<HTMLElement>('[data-whack-critter]')!,
     );
     this.shown = this.holes.map(() => null);
-    this.setSun(0);
   }
 
   sync(state: WhackState): void {
@@ -139,20 +121,13 @@ export class GardenView {
       }
       hole.classList.add('is-up');
     });
-    if (!this.sky.classList.contains('is-drifting')) {
-      this.setSun(progress(state));
-    } else if (!this.glideAimed) {
-      // Aim once at where the sun will be when the glide ends. Moving the target every frame
-      // would restart the transition each time and the sun would barely move, then jump.
-      this.glideAimed = true;
-      this.setSun(progress({ elapsedMs: state.elapsedMs + SUN_GLIDE_MS, roundMs: state.roundMs }));
-    }
+    this.sky.sync(state);
   }
 
   play(event: WhackEvent): void {
     // Sky-wide effects first: they are not about a hole.
-    if (event.type === 'time-bonus') this.timePop();
-    if (event.type === 'time-bonus' || event.type === 'time-penalty') this.drift();
+    if (event.type === 'time-bonus') this.sky.bonus();
+    if (event.type === 'time-penalty') this.sky.penalty();
     const hole = this.holes[event.hole];
     if (!hole) return;
     switch (event.type) {
@@ -179,13 +154,7 @@ export class GardenView {
       this.critters[i].innerHTML = '';
       this.shown[i] = null;
     });
-    this.setSun(0);
-  }
-
-  private setSun(p: number): void {
-    const { x, y } = sunPosition(p);
-    this.sky.style.setProperty('--sun-x', x.toFixed(2));
-    this.sky.style.setProperty('--sun-y', y.toFixed(2));
+    this.sky.reset();
   }
 
   /** Adds `cls` until `animation` (its longest) ends, restarting it if it is already playing. */
@@ -212,27 +181,6 @@ export class GardenView {
     hole.append(pop);
     const finish = this.track(pop, () => pop.remove());
     pop.addEventListener('animationend', finish, { once: true });
-  }
-
-  /** "+5s ☀︎" floating up inside the sky. */
-  private timePop(): void {
-    const pop = document.createElement('span');
-    pop.className = 'whack-time-pop';
-    pop.setAttribute('aria-hidden', 'true');
-    pop.textContent = TIME_BONUS_LABEL;
-    this.sky.append(pop);
-    const finish = this.track(pop, () => pop.remove());
-    pop.addEventListener('animationend', finish, { once: true });
-  }
-
-  /** Lets the sun glide, rather than jump, to where the changed round puts it. */
-  private drift(): void {
-    const key = 'sky:is-drifting';
-    this.effects.get(key)?.();
-    this.sky.classList.add('is-drifting');
-    this.glideAimed = false;
-    // Held a frame or so past the transition so it can finish before the class goes.
-    this.track(key, () => this.sky.classList.remove('is-drifting'), SUN_GLIDE_MS + 50);
   }
 
   /**

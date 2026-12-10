@@ -1,0 +1,129 @@
+/*
+ * The shared timed-round sky (src/timed/sky.ts): the sun's arc is the only clock.
+ * Each game sizes and places `.timed-sky` in its own CSS (height, grid column).
+ */
+
+/* ---------- sky: the only clock ---------- */
+
+.timed-sky {
+  --timed-sky-day: #bfe3f2;
+  --timed-sky-haze: #fff1c4;
+  --timed-sky-dusk: #ffb877;
+  --timed-sky-dusk-low: #f59a5a;
+  --timed-sky-edge: #3d2114;
+  --timed-hills: #5f9a3a;
+  --timed-sun: #fff1c4;
+  --timed-sun-core: #fffbe8;
+  --timed-sun-rim: #ffd36b;
+  --timed-sun-glow: rgba(255, 214, 120, 0.55);
+  --timed-pop: #ffe7a0;
+  --timed-pop-shadow: #7a5214;
+  --sun-x: 0;
+  --sun-y: 0;
+
+  position: relative;
+  overflow: hidden;
+  border: 3px solid var(--timed-sky-edge);
+  border-radius: 18px;
+  background: linear-gradient(180deg, var(--timed-sky-day) 0%, var(--timed-sky-haze) 100%);
+}
+
+/* Evening light fades in as the sun crosses: a gentle warming, never a warning. */
+.timed-sky::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--timed-sky-dusk) 0%, var(--timed-sky-dusk-low) 100%);
+  opacity: calc(var(--sun-x) / 100 * 0.7);
+}
+
+/* Rolling hills along the horizon. */
+.timed-sky::after {
+  content: '';
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -18px;
+  z-index: 2;
+  height: 34px;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: var(--timed-hills);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.18);
+}
+
+.timed-sun {
+  --sun-size: clamp(26px, 6vh, 40px);
+
+  position: absolute;
+  z-index: 1;
+  left: calc(8% + var(--sun-x) * 0.84%);
+  bottom: calc(var(--sun-y) * 0.55% - var(--sun-size) * 0.2);
+  width: var(--sun-size);
+  height: var(--sun-size);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 40% 38%,
+    var(--timed-sun-core) 0%,
+    var(--timed-sun) 55%,
+    var(--timed-sun-rim) 100%
+  );
+  box-shadow: 0 0 0 6px var(--timed-sun-glow);
+  transform: translateX(-50%);
+}
+
+/* A time bonus or penalty lets the sun glide to its new place instead of jumping. */
+.timed-sky.is-drifting .timed-sun {
+  transition:
+    left 600ms ease-in-out,
+    bottom 600ms ease-in-out;
+}
+
+/* Time bonus: a small "+5s ☀︎" floats up from the top of the sky and fades. */
+.timed-pop {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 6px;
+  color: var(--timed-pop);
+  font-family: 'Lilita One', 'Trebuchet MS', sans-serif;
+  font-size: clamp(14px, 4.5vw, 20px);
+  line-height: 1;
+  white-space: nowrap;
+  /* A full outline, so it still reads over the pale sun at midday. */
+  text-shadow:
+    1px 0 0 var(--timed-pop-shadow),
+    -1px 0 0 var(--timed-pop-shadow),
+    0 -1px 0 var(--timed-pop-shadow),
+    0 2px 0 var(--timed-pop-shadow),
+    0 0 3px var(--timed-pop-shadow);
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: timed-float 900ms ease-out forwards;
+}
+
+@keyframes timed-float {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  20% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timed-pop {
+    animation: none;
+  }
+
+  .timed-sky.is-drifting .timed-sun {
+    transition: none;
+  }
+}

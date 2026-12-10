@@ -1,5 +1,9 @@
 /** Pure Gopher Whack rules: no DOM, no timers. `advance` moves the clock, `tap` bonks a hole. */
 
+import { addTime, cutTime, isOver, newClock, progress, reached, tick } from '../timed/clock';
+
+export { MAX_ROUND_MS, progress, ROUND_MS, TIME_STEP_MS } from '../timed/clock';
+
 export type CritterKind = 'gopher' | 'hat' | 'rabbit';
 
 export interface Critter {
@@ -48,9 +52,6 @@ export interface WhackEvent {
   hole: number;
 }
 
-export const ROUND_MS = 60_000;
-export const MAX_ROUND_MS = 90_000;
-export const TIME_STEP_MS = 5_000;
 /** Gophers bonked (hat gophers included) per time bonus. */
 export const TIME_BONUS_EVERY = 10;
 /** Rabbits tapped per time penalty. */
@@ -71,8 +72,7 @@ export const STREAK_BONUS = 1;
 
 export function newRound(): WhackState {
   return {
-    elapsedMs: 0,
-    roundMs: ROUND_MS,
+    ...newClock(),
     critters: [],
     spawnInMs: FIRST_SPAWN_MS,
     score: 0,
@@ -81,11 +81,6 @@ export function newRound(): WhackState {
     streak: 0,
     done: false,
   };
-}
-
-/** How far through the round we are, 0..1. */
-export function progress(state: Pick<WhackState, 'elapsedMs' | 'roundMs'>): number {
-  return clamp01(state.elapsedMs / state.roundMs);
 }
 
 /** How long a critter stays up: linear from UP_START_MS to UP_END_MS. */
@@ -110,10 +105,7 @@ export function advance(
   rng: () => number = Math.random,
 ): WhackEvent[] {
   if (state.done) return [];
-  // A non-finite step (a broken clock) counts as no time, so elapsedMs can never turn NaN.
-  const step = Number.isFinite(dtMs) ? Math.max(dtMs, 0) : 0;
-  const dt = Math.min(step, state.roundMs - state.elapsedMs);
-  state.elapsedMs += dt;
+  const dt = tick(state, dtMs);
 
   const events: WhackEvent[] = [];
   const stillUp: Critter[] = [];
@@ -124,7 +116,7 @@ export function advance(
   }
   state.critters = stillUp;
 
-  if (state.elapsedMs >= state.roundMs) {
+  if (isOver(state)) {
     events.push(finish(state));
     return events;
   }
@@ -152,11 +144,11 @@ export function tap(state: WhackState, hole: number): WhackEvent[] {
     state.streak = 0;
     state.rabbitTaps += 1;
     const events: WhackEvent[] = [{ type: 'rabbit-tap', hole }];
-    if (state.rabbitTaps % TIME_PENALTY_EVERY === 0) {
+    if (reached(state.rabbitTaps, TIME_PENALTY_EVERY)) {
       // Never cut below the time already played; a cut to exactly now ends the round.
-      state.roundMs = Math.max(state.elapsedMs, state.roundMs - TIME_STEP_MS);
+      const over = cutTime(state);
       events.push({ type: 'time-penalty', hole });
-      if (state.roundMs <= state.elapsedMs) events.push(finish(state));
+      if (over) events.push(finish(state));
     }
     return events;
   }
@@ -171,12 +163,8 @@ export function tap(state: WhackState, hole: number): WhackEvent[] {
     state.streak = 0;
     events.push({ type: 'streak', hole });
   }
-  if (state.bonked % TIME_BONUS_EVERY === 0) {
-    const roundMs = Math.min(MAX_ROUND_MS, state.roundMs + TIME_STEP_MS);
-    if (roundMs > state.roundMs) {
-      state.roundMs = roundMs;
-      events.push({ type: 'time-bonus', hole });
-    }
+  if (reached(state.bonked, TIME_BONUS_EVERY) && addTime(state)) {
+    events.push({ type: 'time-bonus', hole });
   }
   return events;
 }

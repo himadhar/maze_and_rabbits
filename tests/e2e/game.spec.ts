@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { clickIntroStart, gotoLevel, rescueNormals, waitForGame } from './helpers';
+import { clickIntroStart, gotoLevel, openMaze, rescueNormals, waitForGame } from './helpers';
 
 test('loads a square maze without page scrolling on desktop', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -267,8 +267,7 @@ test('returning users continue from the highest unlocked level', async ({ page }
   await rescueNormals(page, 5);
   await page.waitForFunction(() => window.__mazeAndRabbits?.getComplete?.() === true);
 
-  await page.goto('/');
-  await page.waitForFunction(() => window.__mazeAndRabbits?.getScreen?.() === 'home');
+  await openMaze(page, 'home');
   await page.locator('[data-home-play]').click();
   await expect(page.locator('[data-intro-title]')).toHaveText('LEVEL 2');
   await clickIntroStart(page);

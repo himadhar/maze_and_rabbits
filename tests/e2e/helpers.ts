@@ -17,6 +17,14 @@ export async function waitForScreen(page: Page, screen: string): Promise<void> {
   });
 }
 
+/** Load the app (it opens on the Games home) and open Maze and Rabbits from its card. */
+export async function openMaze(page: Page, expected: 'home' | 'how-to-play'): Promise<void> {
+  await page.goto('/');
+  await waitForScreen(page, 'games');
+  await page.locator('[data-game-id="maze-and-rabbits"]').click();
+  await waitForScreen(page, expected);
+}
+
 export async function gotoLevel(page: Page, level: number): Promise<void> {
   await page.goto(`/?level=${level}`, { waitUntil: 'domcontentloaded' });
   await waitForGame(page);

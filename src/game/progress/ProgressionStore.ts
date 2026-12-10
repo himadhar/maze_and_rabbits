@@ -112,6 +112,11 @@ export class ProgressionStore {
     return Object.keys(this.data.levelScores).length;
   }
 
+  /** Sum of the best score on every cleared level. */
+  get totalPoints(): number {
+    return Object.values(this.data.levelScores).reduce((sum, score) => sum + score, 0);
+  }
+
   get highestUnlockedLevel(): number {
     return this.data.highestUnlockedLevel;
   }

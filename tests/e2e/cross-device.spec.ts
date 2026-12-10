@@ -1,5 +1,11 @@
 import { expect, test, type Locator } from '@playwright/test';
-import { gotoLevel, rescueNormals, tripleTapDpad, waitForDashPast, waitForScreen } from './helpers';
+import {
+  gotoLevel,
+  openMaze,
+  rescueNormals,
+  tripleTapDpad,
+  waitForDashPast,
+} from './helpers';
 
 async function ancestorHasTouchNone(locator: Locator): Promise<boolean> {
   return locator.evaluate((el) => {
@@ -211,8 +217,7 @@ test('D-pad triple-tap dashes on a phone viewport while a hold still walks', asy
 
 test('overlays allow vertical pan on 320px while the maze stays unzoomable', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto('/');
-  await waitForScreen(page, 'how-to-play');
+  await openMaze(page, 'how-to-play');
 
   const pageTouch = await page.evaluate(
     () => getComputedStyle(document.documentElement).touchAction,
@@ -299,8 +304,7 @@ test('overlays allow vertical pan on 320px while the maze stays unzoomable', asy
 
 test('visibility return does not count as an audio unlock gesture', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-  await waitForScreen(page, 'how-to-play');
+  await openMaze(page, 'how-to-play');
   const before = await page.evaluate(() => window.__mazeAndRabbits?.getAudioUnlocked?.() === true);
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });

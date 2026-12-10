@@ -1,10 +1,16 @@
 import { expect, test } from '@playwright/test';
-import { clickIntroStart, gotoLevel, rescueNormals, waitForGame, waitForScreen } from './helpers';
+import {
+  clickIntroStart,
+  gotoLevel,
+  openMaze,
+  rescueNormals,
+  waitForGame,
+  waitForScreen,
+} from './helpers';
 
 test('first run shows How to Play, then Home with stacked actions', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-  await waitForScreen(page, 'how-to-play');
+  await openMaze(page, 'how-to-play');
   await expect(page.locator('#how-to-play')).toBeVisible();
   await expect(page.locator('#how-to-play')).toContainText('HOW TO PLAY');
   const hero = page.locator('.home-hero');
@@ -37,8 +43,7 @@ test('PLAY launches the highest unlocked unfinished level from Home', async ({ p
   await rescueNormals(page, 5);
   await page.waitForFunction(() => window.__mazeAndRabbits?.getComplete?.() === true);
 
-  await page.goto('/');
-  await waitForScreen(page, 'home');
+  await openMaze(page, 'home');
   await page.locator('[data-home-play]').click();
   await waitForScreen(page, 'level-intro');
   await expect(page.locator('[data-intro-title]')).toHaveText('LEVEL 2');
@@ -51,8 +56,7 @@ test('PLAY launches the highest unlocked unfinished level from Home', async ({ p
 
 test('level select locks later levels and does not skip ahead', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/');
-  await waitForScreen(page, 'how-to-play');
+  await openMaze(page, 'how-to-play');
   await page.locator('[data-howto-skip]').click();
   await waitForScreen(page, 'home');
   await page.locator('[data-home-levels]').click();
@@ -152,8 +156,7 @@ test('pause freezes timers and resume keeps player state', async ({ page }) => {
 
 test('settings persist locally without requiring audio playback', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/');
-  await waitForScreen(page, 'how-to-play');
+  await openMaze(page, 'how-to-play');
   await page.locator('[data-howto-skip]').click();
   await waitForScreen(page, 'home');
   await page.locator('[data-home-settings]').click();
@@ -166,11 +169,32 @@ test('settings persist locally without requiring audio playback', async ({ page 
     touchControls: 'on',
   });
 
-  await page.reload();
-  await waitForScreen(page, 'home');
+  await openMaze(page, 'home');
   expect(await page.evaluate(() => window.__mazeAndRabbits?.getTutorialCompleted?.())).toBe(true);
   expect(await page.evaluate(() => window.__mazeAndRabbits?.getSettings?.())).toMatchObject({
     music: false,
     touchControls: 'on',
   });
+});
+
+test('Games home shows the Maze and Rabbits card with the player’s stats', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoLevel(page, 1);
+  await rescueNormals(page, 5);
+  await page.waitForFunction(() => window.__mazeAndRabbits?.getComplete?.() === true);
+
+  await page.goto('/');
+  await waitForScreen(page, 'games');
+  const card = page.locator('[data-game-id="maze-and-rabbits"]');
+  await expect(card).toBeVisible();
+  await expect(card).toContainText('Maze and Rabbits');
+  await expect(card.locator('.game-card-stat').first()).toContainText('1/10');
+  await expect(page.locator('[data-games-profile-name]')).toHaveText('Player 1');
+  await expect(page.locator('.home-hero')).toBeHidden();
+
+  await card.click();
+  await waitForScreen(page, 'home');
+  await page.locator('[data-home-games]').click();
+  await waitForScreen(page, 'games');
+  await expect(page.locator('#games-screen')).toBeVisible();
 });

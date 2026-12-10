@@ -1,9 +1,8 @@
 import { expect, test } from '@playwright/test';
-import { gotoLevel, rescueNormals, waitForScreen } from './helpers';
+import { gotoLevel, openMaze, rescueNormals, waitForScreen } from './helpers';
 
 async function openHome(page: import('@playwright/test').Page): Promise<void> {
-  await page.goto('/');
-  await waitForScreen(page, 'home');
+  await openMaze(page, 'home');
 }
 
 test('players keep separate progress, show on the leaderboard, and can be deleted', async ({
@@ -46,8 +45,7 @@ test('players keep separate progress, show on the leaderboard, and can be delete
   await page.locator('[data-players-back]').click();
 
   // Leaderboard lists only players with scores, and the choice survives a reload.
-  await page.reload();
-  await waitForScreen(page, 'home');
+  await openMaze(page, 'home');
   await expect(page.locator('[data-home-profile-name]')).toHaveText('Wanda Sd');
   await page.locator('[data-home-leaderboard]').click();
   await waitForScreen(page, 'leaderboard');
@@ -99,8 +97,7 @@ test('an existing pre-profile save is kept as Player 1', async ({ page }) => {
 
 test('settings are per device: switching players keeps them', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/');
-  await waitForScreen(page, 'how-to-play');
+  await openMaze(page, 'how-to-play');
   await page.locator('[data-howto-skip]').click();
   await waitForScreen(page, 'home');
 
@@ -118,8 +115,7 @@ test('settings are per device: switching players keeps them', async ({ page }) =
 
   const settings = await page.evaluate(() => window.__mazeAndRabbits?.getSettings?.());
   expect(settings).toMatchObject({ music: false, touchControls: 'on' });
-  await page.reload();
-  await waitForScreen(page, 'home');
+  await openMaze(page, 'home');
   expect(await page.evaluate(() => window.__mazeAndRabbits?.getSettings?.())).toMatchObject({
     music: false,
   });

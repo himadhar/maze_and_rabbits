@@ -6,23 +6,12 @@ import { resolveBootScreen } from '@/game/navigation/resolveBootScreen';
 import { resolveShowTouchControls } from '@/game/progress/settings';
 
 describe('resolveBootScreen', () => {
-  it('sends first-run players to How to Play', () => {
-    expect(resolveBootScreen({ tutorialCompleted: false, search: '' })).toEqual({
-      screen: 'how-to-play',
-    });
+  it('opens on the Games home', () => {
+    expect(resolveBootScreen({ search: '' })).toEqual({ screen: 'games' });
   });
 
-  it('sends returning players to Home', () => {
-    expect(resolveBootScreen({ tutorialCompleted: true, search: '' })).toEqual({
-      screen: 'home',
-    });
-  });
-
-  it('lets ?level=N skip Home and the tutorial for QA', () => {
-    expect(resolveBootScreen({ tutorialCompleted: false, search: '?level=4' })).toEqual({
-      screen: 'playing',
-      level: 4,
-    });
+  it('lets ?level=N skip the menus for QA', () => {
+    expect(resolveBootScreen({ search: '?level=4' })).toEqual({ screen: 'playing', level: 4 });
   });
 });
 

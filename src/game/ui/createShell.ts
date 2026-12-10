@@ -83,6 +83,9 @@ export function createShell(target: HTMLElement): GameShell {
           <span class="profile-chip-name" data-home-profile-name>Player 1</span>
           <span class="profile-chip-action" aria-hidden="true">CHANGE</span>
         </button>
+        <button class="profile-chip board-back-chip" type="button" data-home-games aria-label="Back to all games">
+          <span class="profile-chip-name">◀ GAMES</span>
+        </button>
         <div class="nav-card home-card">
           <h1 class="home-title" id="home-title">
             <span class="home-ears" aria-hidden="true"></span>

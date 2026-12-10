@@ -16,8 +16,14 @@ export interface GameStanding {
 export interface GameDescriptor {
   id: string;
   title: string;
+  /** One line under the title on the Games home card. */
+  tagline: string;
+  /** Card art URL (wide image, roughly 3:2). Optional. */
+  art?: string;
   /** Labels for `GameStanding.stats`, in display order. */
   statLabels: string[];
   /** Read a profile's save for this game; null when the profile has not scored yet. */
   standing(storage: KeyValueStore): GameStanding | null;
+  /** Stats shown on this game's Games home card for one profile (zeroes when unplayed). */
+  cardStats(storage: KeyValueStore): LeaderboardStat[];
 }

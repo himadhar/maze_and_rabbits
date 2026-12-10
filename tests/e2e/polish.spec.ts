@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { gotoLevel } from './helpers';
+import { gotoLevel, openMaze } from './helpers';
 
 test('world themes follow the level worlds', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -23,8 +23,7 @@ test('CLEAN keeps a single towel action and settings still mute playback flags',
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/');
-  await page.waitForFunction(() => window.__mazeAndRabbits?.getScreen?.() === 'how-to-play');
+  await openMaze(page, 'how-to-play');
   await page.locator('[data-howto-skip]').click();
   await page.locator('[data-home-settings]').click();
   await page.locator('[data-setting="music"] [data-value="off"]').click();

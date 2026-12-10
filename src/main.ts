@@ -1,4 +1,5 @@
 import './styles/game.css';
+import './styles/board.css';
 import { AudioBus } from './game/audio/AudioBus';
 import { createBrowserAudioBackend } from './game/audio/createBackend';
 import { ProfileStore } from './board/profiles';

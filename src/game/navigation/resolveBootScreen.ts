@@ -1,13 +1,13 @@
 import { parseQaLevel } from '../progress/startLevel';
 
-export type BootScreen = 'home' | 'how-to-play' | 'playing';
+export type BootScreen = 'games' | 'playing';
 
-export function resolveBootScreen(input: { tutorialCompleted: boolean; search: string }): {
+/** The app opens on the Games home; `?level=N` jumps straight into play for QA. */
+export function resolveBootScreen(input: { search: string }): {
   screen: BootScreen;
   level?: number;
 } {
   const qa = parseQaLevel(input.search);
   if (qa !== null) return { screen: 'playing', level: qa };
-  if (!input.tutorialCompleted) return { screen: 'how-to-play' };
-  return { screen: 'home' };
+  return { screen: 'games' };
 }

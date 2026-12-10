@@ -40,6 +40,10 @@ export class HomeView {
     this.overlay?.querySelector('[data-home-leaderboard]')?.addEventListener('click', handler);
   }
 
+  onGames(handler: () => void): void {
+    this.overlay?.querySelector('[data-home-games]')?.addEventListener('click', handler);
+  }
+
   onSettings(handler: () => void): void {
     this.overlay?.querySelector('[data-home-settings]')?.addEventListener('click', handler);
   }

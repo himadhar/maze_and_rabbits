@@ -177,3 +177,28 @@ describe('buildLeaderboard', () => {
     expect(buildLeaderboard(store(), MAZE_AND_RABBITS)).toEqual([]);
   });
 });
+
+describe('MAZE_AND_RABBITS.cardStats', () => {
+  it('shows zeroes for a player who has not played yet', () => {
+    const profiles = store();
+    expect(MAZE_AND_RABBITS.cardStats(profiles.gameStorage(GAME))).toEqual([
+      { label: 'Levels cleared', value: '0/10' },
+      { label: 'Points earned', value: '0' },
+      { label: 'Best run', value: '0' },
+    ]);
+  });
+
+  it('sums best per-level scores and keeps the best run separately', () => {
+    const profiles = store();
+    const progress = progressFor(profiles);
+    progress.recordCompletion(1, 900, 10_000, 900);
+    progress.recordCompletion(1, 700, 9_000, 700);
+    progress.recordCompletion(2, 1300, 12_000, 2200);
+    const stats = MAZE_AND_RABBITS.cardStats(profiles.gameStorage(GAME));
+    expect(stats.map((stat) => stat.value)).toEqual([
+      '2/10',
+      (2200).toLocaleString(),
+      (2200).toLocaleString(),
+    ]);
+  });
+});

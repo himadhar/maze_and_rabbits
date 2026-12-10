@@ -1,6 +1,8 @@
 import type Phaser from 'phaser';
+import { GAMES } from '../../board/catalog';
 import { buildLeaderboard } from '../../board/leaderboard';
 import type { ProfileStore } from '../../board/profiles';
+import { GamesHomeView } from '../../board/ui/GamesHomeView';
 import { MAZE_AND_RABBITS } from '../boardEntry';
 import type { AudioBus } from '../audio/AudioBus';
 import { shouldAttemptAudioUnlock } from '../audio/unlock';
@@ -27,6 +29,7 @@ import { PlayersView } from './PlayersView';
 import { SettingsView } from './SettingsView';
 
 export type AppScreen =
+  | 'games'
   | 'home'
   | 'how-to-play'
   | 'settings'
@@ -42,6 +45,8 @@ export class AppFlow {
   private pendingLevel = 1;
   private settingsReturn: 'home' | 'paused' = 'home';
   private introReturn: 'home' | 'level-select' = 'home';
+  private playersReturn: 'games' | 'home' = 'home';
+  private readonly games: GamesHomeView;
   private readonly home: HomeView;
   private readonly howToPlay: HowToPlayView;
   private readonly settings: SettingsView;
@@ -63,6 +68,7 @@ export class AppFlow {
     private readonly levelComplete: LevelCompleteView,
     private readonly audio: AudioBus,
   ) {
+    this.games = new GamesHomeView(root);
     this.home = new HomeView(root);
     this.howToPlay = new HowToPlayView(root);
     this.settings = new SettingsView(root);
@@ -79,27 +85,25 @@ export class AppFlow {
     this.audio.syncSettings();
     this.publishHooks();
 
-    const boot = resolveBootScreen({
-      tutorialCompleted: this.progress.tutorialCompleted,
-      search: window.location.search,
-    });
+    const boot = resolveBootScreen({ search: window.location.search });
     if (boot.screen === 'playing' && boot.level !== undefined) {
       this.startGameplay(boot.level);
       return;
     }
-    if (boot.screen === 'how-to-play') {
-      this.openHowToPlay('first-run');
-      return;
-    }
-    this.showHome();
+    this.showGames();
   }
 
   private bind(): void {
+    this.games.onOpen((gameId) => {
+      if (gameId === MAZE_AND_RABBITS.id) this.enterGame();
+    });
+    this.games.onProfile(() => this.openPlayers('games'));
+    this.home.onGames(() => this.showGames());
     this.home.onPlay(() => this.openIntro(this.progress.nextPlayLevel(), 'home'));
     this.home.onLevels(() => this.openLevels());
     this.home.onHowToPlay(() => this.openHowToPlay('menu'));
     this.home.onSettings(() => this.openSettings('home'));
-    this.home.onProfile(() => this.openPlayers());
+    this.home.onProfile(() => this.openPlayers('home'));
     this.home.onLeaderboard(() => this.openLeaderboard());
     this.leaderboard.onBack(() => this.showHome());
     this.players.bind({
@@ -123,7 +127,7 @@ export class AppFlow {
         if (wasActive) this.switchProfile(this.profiles.active.id);
         this.refreshPlayers();
       },
-      back: () => this.showHome(),
+      back: () => this.leavePlayers(),
     });
     this.howToPlay.onDone(() => {
       this.progress.markTutorialCompleted();
@@ -159,7 +163,9 @@ export class AppFlow {
     window.addEventListener('orientationchange', this.onOrientationChange);
     document.addEventListener('visibilitychange', this.onVisibilityChange);
     this.root.addEventListener('pointerdown', this.unlockAudio);
-    this.root.addEventListener('touchstart', this.unlockAudio, { passive: true });
+    this.root.addEventListener('touchstart', this.unlockAudio, {
+      passive: true,
+    });
     this.root.addEventListener('click', this.onUiClick);
   }
 
@@ -180,13 +186,38 @@ export class AppFlow {
     this.publishHooks();
   }
 
-  /** New players see How to Play once (it's tracked per player); others go straight Home. */
+  /** After picking a player, go back to where the Players screen was opened from. */
   private enterAsProfile(): void {
+    if (this.playersReturn === 'games') this.showGames();
+    else this.enterGame();
+  }
+
+  private leavePlayers(): void {
+    if (this.playersReturn === 'games') this.showGames();
+    else this.showHome();
+  }
+
+  /** New players see How to Play once (it's tracked per player); others go straight Home. */
+  private enterGame(): void {
     if (this.progress.tutorialCompleted) this.showHome();
     else this.openHowToPlay('first-run');
   }
 
-  private openPlayers(): void {
+  private showGames(): void {
+    this.stopPlay();
+    this.hideNav();
+    this.games.show(
+      this.profiles.active.name,
+      GAMES.map((game) => ({
+        game,
+        stats: game.cardStats(this.profiles.gameStorage(game.id)),
+      })),
+    );
+    this.setScreen('games');
+  }
+
+  private openPlayers(from: 'games' | 'home'): void {
+    this.playersReturn = from;
     this.hideNav();
     this.players.show(this.profiles.profiles, this.profiles.active.id);
     this.setScreen('players');
@@ -296,6 +327,7 @@ export class AppFlow {
   }
 
   private hideNav(): void {
+    this.games.hide();
     this.home.hide();
     this.howToPlay.hide();
     this.settings.hide();

@@ -216,7 +216,7 @@ test('Gopher Whack: ten gophers earn daylight, three rabbits give some back', as
       hole.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
     }
     return {
-      pop: document.querySelector('.whack-time-pop')?.textContent,
+      pop: document.querySelector('#gopher-screen .timed-pop')?.textContent,
       state: whack.getState(),
     };
   });
@@ -247,6 +247,32 @@ test('Gopher Whack: ten gophers earn daylight, three rabbits give some back', as
   await expect(page.locator('[data-whack-done-score]')).toHaveText('7');
   await expect(page.locator('[data-whack-done-bonked]')).toHaveText('10');
   await expect(page.locator('.whack-overlay-done')).not.toHaveText(/game over/i);
+});
+
+test('Gopher Whack: the sun is drawn and crosses the sky', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await startRound(page);
+
+  const sky = await page.locator('#gopher-screen .timed-sky').boundingBox();
+  expect(sky, 'the sky is laid out').not.toBeNull();
+  expect(sky!.height).toBeGreaterThanOrEqual(56);
+
+  const sun = page.locator('#gopher-screen .timed-sun');
+  const start = await sun.boundingBox();
+  expect(start, 'the sun is laid out').not.toBeNull();
+  expect(start!.width).toBeGreaterThanOrEqual(26);
+  // At dawn the sun sits partly below the hills (the sky clips it), so check its centre.
+  const dawn = { x: start!.x + start!.width / 2, y: start!.y + start!.height / 2 };
+  expect(dawn.x).toBeGreaterThanOrEqual(sky!.x);
+  expect(dawn.x).toBeLessThanOrEqual(sky!.x + sky!.width);
+  expect(dawn.y).toBeGreaterThanOrEqual(sky!.y);
+  expect(dawn.y).toBeLessThanOrEqual(sky!.y + sky!.height);
+
+  await advance(page, 30_000);
+  const noon = await sun.boundingBox();
+  expect(noon, 'the sun is still laid out').not.toBeNull();
+  expect(noon!.x + noon!.width / 2).toBeGreaterThan(dawn.x);
+  expect(noon!.y + noon!.height / 2).toBeLessThan(dawn.y);
 });
 
 for (const viewport of [

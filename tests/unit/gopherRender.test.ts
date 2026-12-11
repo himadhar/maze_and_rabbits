@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CritterKind } from '@/gopher/logic';
-import { critterSvg, gardenMarkup, sunPosition, TIME_BONUS_LABEL } from '@/gopher/render';
+import { critterSvg, gardenMarkup } from '@/gopher/render';
 
 describe('gopher garden view', () => {
   it('draws each critter as its own inline svg', () => {
@@ -19,25 +19,8 @@ describe('gopher garden view', () => {
     const holes = [...html.matchAll(/data-whack-hole="(\d+)"/g)].map((m) => m[1]);
     expect(holes).toEqual(['0', '1', '2', '3', '4', '5', '6', '7', '8']);
     expect(html).toContain('aria-label="Hole 9"');
-    expect(html.match(/data-whack-sun/g)).toHaveLength(1);
+    expect(html.match(/data-timed-sun/g)).toHaveLength(1);
     expect(html).not.toMatch(/\d+:\d+/);
-  });
-
-  it('moves the sun across the sky', () => {
-    const near = (p: number, x: number, y: number): void => {
-      const pos = sunPosition(p);
-      expect(pos.x).toBeCloseTo(x);
-      expect(pos.y).toBeCloseTo(y);
-    };
-    near(0, 0, 0);
-    near(0.5, 50, 100);
-    near(1, 100, 0);
-    near(-1, 0, 0);
-    near(2, 100, 0);
-  });
-
-  it('labels the time bonus without a countdown', () => {
-    expect(TIME_BONUS_LABEL).toBe('+5s ☀︎');
-    expect(gardenMarkup()).not.toContain('whack-time-pop');
+    expect(gardenMarkup()).not.toContain('timed-pop');
   });
 });

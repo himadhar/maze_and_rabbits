@@ -6,11 +6,6 @@
 .whack-app {
   --whack-sky-day: #bfe3f2;
   --whack-sky-haze: #fff1c4;
-  --whack-sky-dusk: #ffb877;
-  --whack-sky-dusk-low: #f59a5a;
-  --whack-sun: #fff1c4;
-  --whack-sun-glow: rgba(255, 214, 120, 0.55);
-  --whack-hills: #5f9a3a;
   --whack-grass: #7faf3e;
   --whack-grass-dark: #5f9a3a;
   --whack-grass-edge: #2f6a32;
@@ -261,103 +256,9 @@
   margin-bottom: 12px;
 }
 
-/* ---------- sky: the only clock ---------- */
-
-.whack-sky {
-  --sun-x: 0;
-  --sun-y: 0;
-
-  position: relative;
-  overflow: hidden;
+/* The shared sky (timed.css) takes Gopher's height; on landscape phones it is a side column. */
+.whack-field .timed-sky {
   height: var(--whack-sky-h);
-  border: 3px solid var(--whack-soil-dark);
-  border-radius: 18px;
-  background: linear-gradient(180deg, var(--whack-sky-day) 0%, var(--whack-sky-haze) 100%);
-}
-
-/* Evening light fades in as the sun crosses: a gentle warming, never a warning. */
-.whack-sky::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, var(--whack-sky-dusk) 0%, var(--whack-sky-dusk-low) 100%);
-  opacity: calc(var(--sun-x) / 100 * 0.7);
-}
-
-/* Rolling hills along the horizon. */
-.whack-sky::after {
-  content: '';
-  position: absolute;
-  left: -10%;
-  right: -10%;
-  bottom: -18px;
-  z-index: 2;
-  height: 34px;
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  background: var(--whack-hills);
-  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.18);
-}
-
-.whack-sun {
-  --sun-size: clamp(26px, 6vh, 40px);
-
-  position: absolute;
-  z-index: 1;
-  left: calc(8% + var(--sun-x) * 0.84%);
-  bottom: calc(var(--sun-y) * 0.55% - var(--sun-size) * 0.2);
-  width: var(--sun-size);
-  height: var(--sun-size);
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 38%, #fffbe8 0%, var(--whack-sun) 55%, #ffd36b 100%);
-  box-shadow: 0 0 0 6px var(--whack-sun-glow);
-  transform: translateX(-50%);
-}
-
-/* A time bonus or penalty lets the sun glide to its new place instead of jumping. */
-.whack-sky.is-drifting .whack-sun {
-  transition:
-    left 600ms ease-in-out,
-    bottom 600ms ease-in-out;
-}
-
-/* Time bonus: a small "+5s ☀︎" floats up from the top of the sky and fades. */
-.whack-time-pop {
-  position: absolute;
-  z-index: 3;
-  left: 50%;
-  top: 6px;
-  color: var(--whack-straw-light);
-  font-family: 'Lilita One', 'Trebuchet MS', sans-serif;
-  font-size: clamp(14px, 4.5vw, 20px);
-  line-height: 1;
-  white-space: nowrap;
-  /* A full outline, so it still reads over the pale sun at midday. */
-  text-shadow:
-    1px 0 0 var(--whack-straw-shadow),
-    -1px 0 0 var(--whack-straw-shadow),
-    0 -1px 0 var(--whack-straw-shadow),
-    0 2px 0 var(--whack-straw-shadow),
-    0 0 3px var(--whack-straw-shadow);
-  pointer-events: none;
-  transform: translateX(-50%);
-  animation: whack-time-float 900ms ease-out forwards;
-}
-
-@keyframes whack-time-float {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, 10px);
-  }
-  20% {
-    opacity: 1;
-  }
-  70% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -6px);
-  }
 }
 
 /* ---------- the patch: nine holes ---------- */
@@ -756,7 +657,7 @@
     margin-bottom: 0;
   }
 
-  .whack-sky {
+  .whack-field .timed-sky {
     height: auto;
   }
 
@@ -779,12 +680,10 @@
   .whack-hole.is-bonked .whack-critter svg,
   .whack-hole.is-offended .whack-critter svg,
   .whack-hole.is-bonked::after,
-  .whack-pop,
-  .whack-time-pop {
+  .whack-pop {
     animation: none;
   }
 
-  .whack-sky.is-drifting .whack-sun,
   .whack-overlay-done .whack-actions {
     transition: none;
   }

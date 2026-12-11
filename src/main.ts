@@ -1,7 +1,9 @@
 import './styles/game.css';
 import './styles/board.css';
 import './styles/snake.css';
+import './styles/timed.css';
 import './styles/gopher.css';
+import './styles/hen.css';
 import type { BoardGameApp } from './board/games';
 import { AudioBus } from './game/audio/AudioBus';
 import { createBrowserAudioBackend } from './game/audio/createBackend';
@@ -20,6 +22,8 @@ import { HudView } from './game/ui/HudView';
 import { LevelCompleteView } from './game/ui/LevelCompleteView';
 import { GOPHER_WHACK } from './gopher/boardEntry';
 import { WhackApp } from './gopher/WhackApp';
+import { HEN_CATCH } from './hen/boardEntry';
+import { HenApp } from './hen/HenApp';
 import { GARDEN_SNAKE } from './snake/boardEntry';
 import { SnakeApp } from './snake/SnakeApp';
 import { TouchControls } from './game/ui/TouchControls';
@@ -100,6 +104,23 @@ const gopher = new WhackApp(shell.root, {
     finish: () => audio.playSfx('level-complete'),
   },
 });
+const hen = new HenApp(shell.root, {
+  storage: () => profiles.gameStorage(HEN_CATCH.id),
+  // Soft cues only: never 'danger', 'warning' or 'game-over' in this calm game.
+  sounds: {
+    cluck: () => audio.playSfx('spawn'),
+    catch: () => {
+      audio.playSfx('collect');
+      audio.haptic('collect');
+    },
+    golden: () => {
+      audio.playSfx('clean');
+      audio.haptic('clean');
+    },
+    rotten: () => audio.playSfx('ui-click'),
+    finish: () => audio.playSfx('level-complete'),
+  },
+});
 new AppFlow(
   shell.root,
   game,
@@ -114,5 +135,6 @@ new AppFlow(
   new Map<string, BoardGameApp>([
     [GARDEN_SNAKE.id, snake],
     [GOPHER_WHACK.id, gopher],
+    [HEN_CATCH.id, hen],
   ]),
 ).start();

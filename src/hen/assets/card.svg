@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd98a"/>
+      <stop offset="0.55" stop-color="#ffa95a"/>
+      <stop offset="1" stop-color="#e8763a"/>
+    </linearGradient>
+    <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8cc152"/>
+      <stop offset="1" stop-color="#5a9a36"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff2a8"/>
+      <stop offset="0.5" stop-color="#ffc83d"/>
+      <stop offset="1" stop-color="#d88a0e"/>
+    </linearGradient>
+    <linearGradient id="wicker" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9a066"/>
+      <stop offset="1" stop-color="#a8692f"/>
+    </linearGradient>
+    <linearGradient id="white" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffaf0"/>
+      <stop offset="1" stop-color="#eadfca"/>
+    </linearGradient>
+    <linearGradient id="brown" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d08a4c"/>
+      <stop offset="1" stop-color="#a5602c"/>
+    </linearGradient>
+    <path id="egg" d="M0 -22 C14 -22 20 2 18 10 C16 22 -16 22 -18 10 C-20 2 -14 -22 0 -22Z"/>
+    <!-- a hen sitting on the rail, facing right; origin at the rail under her -->
+    <g id="hen-parts">
+      <path d="M-26 -34 Q-50 -52 -46 -76 Q-34 -62 -30 -56 Q-40 -74 -28 -86 Q-22 -66 -16 -54 Z" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M-34 -24 Q-36 -62 0 -64 Q34 -66 36 -32 Q36 0 0 0 Q-34 0 -34 -24Z" stroke-width="3"/>
+      <path d="M18 -82 q2 -12 9 -6 q4 -11 10 -2 q7 -6 7 6 Z" fill="#d94f3d" stroke="#8f2a20" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="26" cy="-64" r="17" stroke-width="3"/>
+      <path d="M40 -68 L53 -62 L40 -57 Z" fill="#f2a93b" stroke="#a8651a" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M40 -56 q6 4 2 11 q-6 -2 -2 -11Z" fill="#d94f3d" stroke="#8f2a20" stroke-width="2"/>
+      <ellipse cx="24" cy="-56" rx="5" ry="3" fill="#f29a8a" opacity="0.75"/>
+      <path d="M-14 -30 Q-4 -46 14 -34 Q6 -18 -14 -30Z" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M-6 0 v10 M10 0 v10" stroke="#e0902a" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <rect width="640" height="360" fill="url(#sky)"/>
+  <circle cx="322" cy="62" r="40" fill="#fff1c4" opacity="0.9"/>
+  <!-- distant hedges -->
+  <path d="M0 112 Q60 84 120 108 T240 102 T360 108 T480 98 T640 112 V160 H0Z" fill="#4f7d2c"/>
+  <path d="M0 132 Q80 114 160 130 T320 126 T480 132 T640 124 V170 H0Z" fill="#2f6a32"/>
+  <!-- yard -->
+  <rect x="0" y="160" width="640" height="200" fill="url(#grass)"/>
+  <g fill="none" stroke="#4f8a2e" stroke-width="3" stroke-linecap="round">
+    <path d="M60 250 l-4 -12 M66 250 l4 -13 M72 250 l-1 -9"/>
+    <path d="M510 230 l-4 -12 M516 230 l4 -13"/>
+    <path d="M560 320 l-4 -12 M566 320 l4 -13 M572 320 l-1 -9"/>
+    <path d="M120 330 l-4 -11 M126 330 l4 -12"/>
+  </g>
+  <!-- little flowers -->
+  <g stroke="#c58a1e" stroke-width="1.5">
+    <circle cx="470" cy="300" r="5" fill="#fff8d6"/>
+    <circle cx="96" cy="282" r="4" fill="#fff8d6"/>
+    <circle cx="590" cy="258" r="4" fill="#fff8d6"/>
+  </g>
+  <!-- fence -->
+  <g fill="#c98d55" stroke="#6b3a24" stroke-width="3">
+    <rect x="30" y="128" width="14" height="48" rx="4"/>
+    <rect x="160" y="128" width="14" height="48" rx="4"/>
+    <rect x="310" y="128" width="14" height="48" rx="4"/>
+    <rect x="460" y="128" width="14" height="48" rx="4"/>
+    <rect x="596" y="128" width="14" height="48" rx="4"/>
+    <rect x="0" y="134" width="640" height="11" rx="3"/>
+    <rect x="0" y="156" width="640" height="9" rx="3"/>
+  </g>
+
+  <!-- hens on the top rail -->
+  <use xlink:href="#hen-parts" href="#hen-parts" transform="translate(96 134)" fill="url(#white)" stroke="#8a7a6a"/>
+  <use xlink:href="#hen-parts" href="#hen-parts" transform="translate(236 134) scale(-1 1)" fill="url(#brown)" stroke="#6b3a1c"/>
+  <use xlink:href="#hen-parts" href="#hen-parts" transform="translate(408 134)" fill="url(#brown)" stroke="#6b3a1c"/>
+  <use xlink:href="#hen-parts" href="#hen-parts" transform="translate(548 134) scale(-1 1)" fill="url(#white)" stroke="#8a7a6a"/>
+  <!-- eyes: two open, two happy-closed -->
+  <g fill="#24160d">
+    <circle cx="127" cy="70" r="4"/>
+    <circle cx="439" cy="70" r="4"/>
+  </g>
+  <g fill="#fff">
+    <circle cx="128.5" cy="68.5" r="1.4"/>
+    <circle cx="440.5" cy="68.5" r="1.4"/>
+  </g>
+  <g fill="none" stroke="#24160d" stroke-width="3" stroke-linecap="round">
+    <path d="M200 71 q5 -6 10 0"/>
+    <path d="M512 71 q5 -6 10 0"/>
+  </g>
+
+  <!-- falling golden egg -->
+  <g stroke="#fff8d6" stroke-width="4" stroke-linecap="round" opacity="0.8">
+    <path d="M308 168 v-14 M322 162 v-18 M336 168 v-14"/>
+  </g>
+  <use xlink:href="#egg" href="#egg" transform="translate(322 204) rotate(-10) scale(1.3)" fill="url(#gold)" stroke="#b06d0c" stroke-width="2.5"/>
+  <path d="M314 190 q-2 8 0 14" transform="rotate(-10 322 204)" fill="none" stroke="#fffbe0" stroke-width="4" stroke-linecap="round"/>
+  <g fill="#fff8d6">
+    <path d="M272 200 l4 -10 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4z"/>
+    <path d="M364 184 l3 -7 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3z"/>
+  </g>
+
+  <!-- basket -->
+  <g transform="translate(322 294) scale(0.88)">
+    <ellipse cx="0" cy="78" rx="96" ry="10" fill="#2f5a20" opacity="0.35"/>
+    <path d="M-62 -6 Q-62 -54 0 -54 Q62 -54 62 -6" fill="none" stroke="#8a5526" stroke-width="9" stroke-linecap="round"/>
+    <path d="M-62 -6 Q-62 -54 0 -54 Q62 -54 62 -6" fill="none" stroke="#d9a066" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="0" cy="0" rx="86" ry="18" fill="#6b3a24"/>
+    <!-- eggs already caught -->
+    <use xlink:href="#egg" href="#egg" transform="translate(-34 -4) rotate(-16)" fill="#f4e6cf" stroke="#9a8a72" stroke-width="2.5"/>
+    <use xlink:href="#egg" href="#egg" transform="translate(-6 -10) rotate(6)" fill="#d9a066" stroke="#8a5a2b" stroke-width="2.5"/>
+    <use xlink:href="#egg" href="#egg" transform="translate(26 -4) rotate(18)" fill="#e8c08e" stroke="#8a5a2b" stroke-width="2.5"/>
+    <path d="M-86 0 L-70 70 Q0 86 70 70 L86 0 Q0 20 -86 0Z" fill="url(#wicker)" stroke="#6b3a24" stroke-width="3" stroke-linejoin="round"/>
+    <g fill="none" stroke="#8a5526" stroke-width="2.5" stroke-linecap="round">
+      <path d="M-82 18 Q0 38 82 18"/>
+      <path d="M-78 36 Q0 56 78 36"/>
+      <path d="M-74 54 Q0 72 74 54"/>
+      <path d="M-50 10 L-44 76 M-17 14 L-15 80 M17 14 L15 80 M50 10 L44 76"/>
+    </g>
+    <path d="M-86 0 Q0 20 86 0" fill="none" stroke="#e9bf7a" stroke-width="7" stroke-linecap="round"/>
+    <path d="M-86 0 Q0 20 86 0" fill="none" stroke="#6b3a24" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+  </g>
+</svg>

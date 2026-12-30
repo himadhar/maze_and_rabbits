@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 import { GAMES } from '../../board/catalog';
-import type { BoardGameApp } from '../../board/games';
+import { hasPlayed, type BoardGameApp } from '../../board/games';
 import { buildLeaderboard } from '../../board/leaderboard';
 import type { ProfileStore } from '../../board/profiles';
 import { GamesHomeView } from '../../board/ui/GamesHomeView';
@@ -219,7 +219,7 @@ export class AppFlow {
         return {
           game,
           stats: game.cardStats(storage),
-          played: game.standing(storage) !== null,
+          played: hasPlayed(game, storage),
         };
       }),
     );

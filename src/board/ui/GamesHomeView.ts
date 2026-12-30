@@ -3,7 +3,7 @@ import type { GameDescriptor, LeaderboardStat } from '../games';
 export interface GameCardData {
   game: GameDescriptor;
   stats: LeaderboardStat[];
-  /** False until the player has a score in this game; the card then invites them in instead. */
+  /** False until the player has played this game; the card then invites them in instead. */
   played: boolean;
 }
 
@@ -111,7 +111,7 @@ function renderCard({ game, stats, played }: GameCardData): HTMLElement {
 
   const list = document.createElement(played ? 'dl' : 'p');
   list.className = played ? 'game-card-stats' : 'game-card-invite';
-  if (!played) list.textContent = 'No scores yet. Be the first on the board!';
+  if (!played) list.textContent = game.invite ?? 'No scores yet. Be the first on the board!';
   for (const stat of played ? stats : []) {
     const row = document.createElement('div');
     row.className = 'game-card-stat';

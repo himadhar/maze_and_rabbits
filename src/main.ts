@@ -4,6 +4,7 @@ import './styles/snake.css';
 import './styles/timed.css';
 import './styles/gopher.css';
 import './styles/hen.css';
+import './styles/dressup.css';
 import type { BoardGameApp } from './board/games';
 import { AudioBus } from './game/audio/AudioBus';
 import { createBrowserAudioBackend } from './game/audio/createBackend';
@@ -20,6 +21,8 @@ import { createShell } from './game/ui/createShell';
 import { GameOverView } from './game/ui/GameOverView';
 import { HudView } from './game/ui/HudView';
 import { LevelCompleteView } from './game/ui/LevelCompleteView';
+import { DRESS_UP } from './dressup/boardEntry';
+import { DressUpApp } from './dressup/DressUpApp';
 import { GOPHER_WHACK } from './gopher/boardEntry';
 import { WhackApp } from './gopher/WhackApp';
 import { HEN_CATCH } from './hen/boardEntry';
@@ -121,6 +124,20 @@ const hen = new HenApp(shell.root, {
     finish: () => audio.playSfx('level-complete'),
   },
 });
+const dressUp = new DressUpApp(shell.root, {
+  storage: () => profiles.gameStorage(DRESS_UP.id),
+  // Soft cues only: never 'danger', 'warning' or 'game-over' in this calm game.
+  sounds: {
+    pick: () => audio.playSfx('ui-click'),
+    snap: () => {
+      audio.playSfx('collect');
+      audio.haptic('collect');
+    },
+    off: () => audio.playSfx('ui-click'),
+    surprise: () => audio.playSfx('spawn'),
+    tada: () => audio.playSfx('level-complete'),
+  },
+});
 new AppFlow(
   shell.root,
   game,
@@ -136,5 +153,6 @@ new AppFlow(
     [GARDEN_SNAKE.id, snake],
     [GOPHER_WHACK.id, gopher],
     [HEN_CATCH.id, hen],
+    [DRESS_UP.id, dressUp],
   ]),
 ).start();

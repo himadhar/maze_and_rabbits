@@ -1,3 +1,4 @@
+import { DRESS_UP } from '../dressup/boardEntry';
 import { MAZE_AND_RABBITS } from '../game/boardEntry';
 import { GOPHER_WHACK } from '../gopher/boardEntry';
 import { HEN_CATCH } from '../hen/boardEntry';
@@ -10,4 +11,5 @@ export const GAMES: readonly GameDescriptor[] = [
   GARDEN_SNAKE,
   GOPHER_WHACK,
   HEN_CATCH,
+  DRESS_UP,
 ];

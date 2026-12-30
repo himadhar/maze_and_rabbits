@@ -22,10 +22,22 @@ export interface GameDescriptor {
   art?: string;
   /** Labels for `GameStanding.stats`, in display order. */
   statLabels: string[];
-  /** Read a profile's save for this game; null when the profile has not scored yet. */
+  /**
+   * Read a profile's save for this game; null when the profile has not scored yet.
+   * Unranked games always return null and implement `played` instead.
+   */
   standing(storage: KeyValueStore): GameStanding | null;
+  /** For games without a ranking: whether this profile has played. */
+  played?(storage: KeyValueStore): boolean;
+  /** Replaces the default text on the card of a game the profile has not played. */
+  invite?: string;
   /** Stats shown on this game's Games home card for one profile (zeroes when unplayed). */
   cardStats(storage: KeyValueStore): LeaderboardStat[];
+}
+
+/** Whether a profile has played a game: the game's own answer, or else having a standing. */
+export function hasPlayed(game: GameDescriptor, storage: KeyValueStore): boolean {
+  return game.played ? game.played(storage) : game.standing(storage) !== null;
 }
 
 /**
